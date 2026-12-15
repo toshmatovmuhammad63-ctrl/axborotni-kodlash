@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axborotni kodlash — vizual yordamchi</title>
+<meta name="theme-color" content="#0B3A4A">
+<meta name="description" content="Matn, rasm, tovush kodlash, birliklar, shifrlar, Fano daraxti va test generatori.">
+<meta name="author" content="Toshmatov Muhammad, Toshkent viloyati Ohangaron shahar 5-maktab informatika o‘qituvchisi, AI mutaxassisi">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Axborotni kodlash">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6f6,#0c1a1f);--panel:light-dark(#ffffff,#13262d);--ink:light-dark(#10212B,#e6f2f2);--muted:light-dark(#4F6470,#9fb8bf);--line:light-dark(#cfe3e2,#24414a);--acc:#0E8C8B;--acc2:#F97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif;overflow-x:clip}
+header{background:#0B3A4A;color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1}
+header p{margin:6px 0 0;color:#FFB020;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.alt{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.chips button{min-height:38px;font-size:14px;padding:6px 10px;font-family:Consolas,"DejaVu Sans Mono",monospace}
+label{font-size:14px;color:var(--muted)}
+label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;min-height:32px}
+input[type=text],input[type=number],select{font:inherit;font-size:17px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+textarea{font:inherit;font-size:17px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-height:70px;resize:vertical}
+input.num{font-family:Consolas,"DejaVu Sans Mono",monospace;width:11em}
+input[type=number]{width:5.5em}
+.field{display:flex;flex-direction:column;gap:2px}
+.err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.mode{display:none}.mode.on{display:block}
+.view{display:none}.view.on{display:block}
+.prev{display:flex;justify-content:center;background:light-dark(#dcebeb,#08141a);border-radius:12px;padding:10px}
+.prev canvas,.prev video{max-width:100%;height:auto;border-radius:8px;box-shadow:0 2px 10px #0002}
+.prev.tall canvas,.prev.tall video{max-height:72vh;width:auto}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pages canvas{width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px #0002;background:#fff}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.answer{font-weight:700;color:#16a34a}
+pre.cap{white-space:pre-wrap;background:light-dark(#e4f3f2,#08141a);border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+.help{font-size:14px;line-height:1.55}
+.help b{color:var(--acc)}
+.big{font:700 22px/1.3 Consolas,"DejaVu Sans Mono",monospace;color:var(--acc);margin:10px 0 0;overflow-wrap:anywhere}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 10px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 24px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0B3A4A;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+progress{width:100%;height:10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#eef6f6;--panel:#ffffff;--ink:#10212B;--muted:#4F6470;--line:#cfe3e2;--acc:#0E8C8B;--acc2:#F97316}@media(prefers-color-scheme:dark){:root{--bg:#0c1a1f;--panel:#13262d;--ink:#e6f2f2;--muted:#9fb8bf;--line:#24414a;--acc:#0E8C8B;--acc2:#F97316}}:root[data-theme=light]{--bg:#eef6f6;--panel:#ffffff;--ink:#10212B;--muted:#4F6470;--line:#cfe3e2;--acc:#0E8C8B;--acc2:#F97316}:root[data-theme=dark]{--bg:#0c1a1f;--panel:#13262d;--ink:#e6f2f2;--muted:#9fb8bf;--line:#24414a;--acc:#0E8C8B;--acc2:#F97316}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Axborotni kodlash</h1>
+  <p>Ma’lumot kiriting — kodlash yo‘li qadam-baqadam chiziladi. Test, varaq va video ham shu yerda.</p>
+</header>
+<main>
+<section aria-labelledby="h1">
+  <h2 id="h1">1. Misol</h2>
+  <div class="tabs" role="tablist" id="modeTabs">
+    <button role="tab" aria-selected="true" data-mode="matn">Matn</button>
+    <button role="tab" aria-selected="false" data-mode="rasm">Rasm</button>
+    <button role="tab" aria-selected="false" data-mode="tovush">Tovush</button>
+    <button role="tab" aria-selected="false" data-mode="birlik">Birliklar</button>
+    <button role="tab" aria-selected="false" data-mode="uzatish">Uzatish</button>
+    <button role="tab" aria-selected="false" data-mode="shifr">Shifrlar</button>
+    <button role="tab" aria-selected="false" data-mode="fano">Fano daraxti</button>
+  </div>
+
+  <div class="mode on" id="m-matn">
+    <div class="field"><label for="txt">Matn</label><textarea id="txt" spellcheck="false">INFORMATIKA</textarea></div>
+    <div class="row">
+      <div class="field"><label for="enc">Kodlash jadvali</label><select id="enc"><option value="ascii">ASCII (1 bayt)</option><option value="cp1251">Windows-1251 (1 bayt, kirill)</option><option value="utf8">UTF-8 (1–4 bayt)</option><option value="utf16">UTF-16 (2 yoki 4 bayt)</option></select></div>
+    </div>
+    <div class="row chips" id="chipsMatn"></div>
+    <h3>Ikkilik koddan matnga</h3>
+    <div class="row"><input id="binIn" class="num" style="width:100%" type="text" value="01001001 01010100" autocomplete="off" spellcheck="false" aria-label="8 bitli kodlar, bo‘sh joy bilan"><button id="decode">O‘qish</button></div>
+    <div class="note" id="decOut" aria-live="polite"></div>
+  </div>
+
+  <div class="mode" id="m-rasm">
+    <div class="row">
+      <div class="field"><label for="iw">Kengligi (a), piksel</label><input id="iw" type="number" min="1" max="100000" value="1024"></div>
+      <div class="field"><label for="ih">Balandligi (b), piksel</label><input id="ih" type="number" min="1" max="100000" value="768"></div>
+      <div class="field"><label for="ii">Rang chuqurligi (i)</label><select id="ii"><option value="1">1 bit — 2 rang</option><option value="2">2 bit — 4 rang</option><option value="4">4 bit — 16 rang</option><option value="8" selected>8 bit — 256 rang</option><option value="16">16 bit — 65 536 rang</option><option value="24">24 bit — True Color</option></select></div>
+    </div>
+    <div class="row chips" id="chipsRasm"></div>
+  </div>
+
+  <div class="mode" id="m-tovush">
+    <div class="row">
+      <div class="field"><label for="sf">Chastota (f), Gs</label><select id="sf"><option>8000</option><option>11025</option><option>16000</option><option>22050</option><option>32000</option><option selected>44100</option><option>48000</option></select></div>
+      <div class="field"><label for="si">Chuqurlik (i), bit</label><select id="si"><option>8</option><option selected>16</option><option>24</option></select></div>
+      <div class="field"><label for="sk">Kanal (k)</label><select id="sk"><option value="1">Mono</option><option value="2" selected>Stereo</option><option value="4">4 kanal</option></select></div>
+      <div class="field"><label for="st">Vaqt (t), s</label><input id="st" type="number" min="1" max="36000" value="60"></div>
+    </div>
+    <div class="row chips" id="chipsTovush"></div>
+  </div>
+
+  <div class="mode" id="m-birlik">
+    <div class="row">
+      <div class="field"><label for="uv">Qiymat</label><input id="uv" class="num" type="text" value="3" autocomplete="off"></div>
+      <div class="field"><label for="uf">Qaysi birlikdan</label><select id="uf"></select></div>
+      <div class="field"><label for="ut">Qaysi birlikka</label><select id="ut"></select></div>
+    </div>
+    <div class="row chips" id="chipsBirlik"></div>
+  </div>
+
+  <div class="mode" id="m-uzatish">
+    <div class="row">
+      <div class="field"><label for="tv">Fayl hajmi</label><input id="tv" class="num" type="text" value="5" autocomplete="off"></div>
+      <div class="field"><label for="tvu">Birligi</label><select id="tvu"></select></div>
+      <div class="field"><label for="ts">Tezlik</label><input id="ts" class="num" type="text" value="1" autocomplete="off"></div>
+      <div class="field"><label for="tsu">Birligi</label><select id="tsu"><option>bit/s</option><option>Kbit/s</option><option selected>Mbit/s</option></select></div>
+    </div>
+    <div class="row chips" id="chipsUzatish"></div>
+  </div>
+
+  <div class="mode" id="m-shifr">
+    <div class="row">
+      <div class="field"><label for="cm">Usul</label><select id="cm"><option value="caesar">Sezar</option><option value="atbash">Atbash</option><option value="vigenere">Vijener</option></select></div>
+      <div class="field" id="ckWrap"><label for="ck">Kalit</label><input id="ck" class="num" style="width:8em" type="text" value="3" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" id="cd"> Deshifrlash</label>
+    </div>
+    <div class="field"><label for="ctx">Matn (lotin harflari)</label><textarea id="ctx" spellcheck="false">SALOM DUNYO</textarea></div>
+    <div class="row chips" id="chipsShifr"></div>
+  </div>
+
+  <div class="mode" id="m-fano">
+    <div class="field"><label for="fc">Kodlar (harf = kod, vergul bilan)</label><input id="fc" class="num" style="width:100%" type="text" value="A=0, B=10, C=110, D=111" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="fmsg">Xabar (0 va 1 lar)</label><input id="fmsg" class="num" style="width:100%" type="text" value="0101100111" autocomplete="off" spellcheck="false"></div>
+    <div class="row chips" id="chipsFano"></div>
+    <div class="note">Daraxt qanday quriladi: har bir kodni ildizdan boshlab chizamiz. 0 — chapga, 1 — o‘ngga bir qadam. Kod tugagan joyga harf yoziladi. Harf turgan joydan pastga shox chiqsa, Fano sharti buzilgan bo‘ladi.</div>
+  </div>
+
+  <div class="row"><button class="main" id="go">Ko‘rsatish</button><button id="play">▶ Animatsiyani ko‘rish</button></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="big" id="ans" aria-live="polite"></div>
+  <h3>Formulalar</h3>
+  <div class="help">
+    <b>Birliklar:</b> 1 bayt = 8 bit, 1 KB = 1024 bayt, 1 MB = 1024 KB, 1 GB = 1024 MB.<br>
+    <b>Alifbo:</b> N = 2<sup>i</sup> — N belgili alifboda bitta belgi i bit. Matn hajmi I = K · i.<br>
+    <b>Rasm:</b> N = 2<sup>i</sup> rang, hajm V = a · b · i.<br>
+    <b>Tovush:</b> V = f · i · k · t (chastota · chuqurlik · kanal · vaqt).<br>
+    <b>Uzatish:</b> V = v · t, t = V : v (avval hammasini bitga o‘tkazing).<br>
+    <b>Fano sharti:</b> hech bir kod boshqasining boshi bo‘lmasin. Daraxtda: chapga 0, o‘ngga 1, harflar faqat barglarda.<br>
+    <b>Axborot:</b> Xartli I = log<sub>2</sub>N; ehtimoli p bo‘lgan xabarda I = log<sub>2</sub>(1/p) bit.
+  </div>
+</section>
+<section aria-labelledby="h2">
+  <h2 id="h2">2. Natijalar</h2>
+  <div class="tabs" role="tablist" id="viewTabs">
+    <button role="tab" aria-selected="true" data-view="steps">Qadamlar</button>
+    <button role="tab" aria-selected="false" data-view="video">Video</button>
+    <button role="tab" aria-selected="false" data-view="test">Test</button>
+    <button role="tab" aria-selected="false" data-view="sheet">Varaq (PDF)</button>
+    <button role="tab" aria-selected="false" data-view="post">Post matni</button>
+  </div>
+
+  <div class="view on" id="v-steps">
+    <div class="prev tall"><canvas id="cSteps" width="1080" height="1350" aria-label="Yechim qadamlari"></canvas></div>
+    <div class="row"><button class="main" id="dlSteps">Rasmni yuklab olish (PNG)</button></div>
+    <p class="note">1080×1350 — Telegram va Instagram uchun mos o‘lcham.</p>
+  </div>
+
+  <div class="view" id="v-video">
+    <div class="prev tall"><canvas id="cVid" width="1080" height="1350" aria-label="Video kadri"></canvas></div>
+    <div class="row"><button class="alt" id="rec">● Videoni yozish</button></div>
+    <progress id="recProg" max="1" value="0" hidden></progress>
+    <div id="vidOut" hidden>
+      <div class="prev tall"><video id="vidEl" controls playsinline></video></div>
+      <div class="row"><button class="main" id="dlVid">Videoni yuklab olish</button></div>
+    </div>
+    <p class="note">Animatsiya brauzerning o‘zida yoziladi (Chrome’da MP4 yoki WebM). Yozish paytida boshqa varaqqa o‘tmang.</p>
+  </div>
+
+  <div class="view" id="v-test">
+    <h3>Mavzular</h3>
+    <div class="types" id="types"></div>
+    <div class="row">
+      <div class="field"><label for="lvl">Daraja</label><select id="lvl"><option value="0">Aralash</option><option value="1">Oson</option><option value="2" selected>O‘rta</option><option value="3">Qiyin</option></select></div>
+      <div class="field"><label for="cnt">Savollar soni</label><input id="cnt" type="number" min="1" max="20" value="10"></div>
+      <div class="field"><label for="seed">Variant raqami</label><input id="seed" type="number" min="1" max="99999" value="1"></div>
+    </div>
+    <div class="row"><button class="main" id="gen">Testni yaratish</button><button id="newVar">Yangi variant</button></div>
+    <div class="prev tall"><canvas id="cTest" width="1080" height="1350" aria-label="Test kartasi"></canvas></div>
+    <div class="row"><button id="prevQ" aria-label="Oldingi savol">◀</button><span id="qNo">1/10</span><button id="nextQ" aria-label="Keyingi savol">▶</button><button id="showA">Javobni ko‘rsatish</button></div>
+    <div class="row"><button class="main" id="dlTest">Savol rasmini yuklab olish</button><button id="dlTestA">Javobli rasmni yuklab olish</button></div>
+    <p class="note">Variant raqami bir xil bo‘lsa, savollar ham bir xil chiqadi — har bir guruhga alohida raqam bering.</p>
+  </div>
+
+  <div class="view" id="v-sheet">
+    <label class="chk"><input type="checkbox" id="openQ"> Javob variantlarisiz (ochiq savollar)</label>
+    <div class="row"><div class="field" style="flex:1"><label for="sTitle">Varaq sarlavhasi</label><input id="sTitle" type="text" value="Axborotni kodlash — mustaqil ish"></div></div>
+    <div class="pages" id="pages"></div>
+    <div class="row"><button class="main" id="dlPdf">Varaqni yuklab olish (PDF)</button></div>
+    <p class="note">Varaq «Test» bo‘limidagi savollardan tuziladi; oxirgi sahifada javoblar va yechim yo‘li bor.</p>
+  </div>
+
+  <div class="view" id="v-post">
+    <h3>Misol uchun post</h3><pre class="cap" id="capSteps"></pre><button id="copySteps">Nusxa olish</button>
+    <h3>Test savoli uchun post</h3><pre class="cap" id="capTest"></pre><button id="copyTest">Nusxa olish</button>
+    <h3>Javob posti</h3><pre class="cap" id="capAns"></pre><button id="copyAns">Nusxa olish</button>
+  </div>
+</section>
+</main>
+<footer>Muallif: Toshmatov Muhammad, Toshkent viloyati Ohangaron shahar 5-maktab informatika o‘qituvchisi, AI mutaxassisi</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+// Axborotni kodlash — hisob-kitob yadrosi (DOMsiz). Taqdimot, dastur va testlar shu yerdan foydalanadi.
+(function (root) {
+"use strict";
+// ---- sonlarni chiroyli yozish: 6 220 800 ; 351,5625
+function fmt(x, maxDec = 4) {
+  if (typeof x === "bigint") x = Number(x);
+  if (!isFinite(x)) return String(x);
+  const neg = x < 0; x = Math.abs(x);
+  let s = Number.isInteger(x) ? String(x) : x.toFixed(maxDec).replace(/0+$/, "").replace(/\.$/, "");
+  let [a, b] = s.split(".");
+  a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg ? "−" : "") + a + (b ? "," + b : "");
+}
+const isExact = (x, d = 4) => Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-9;
+const approx = (x, d = 2) => (isExact(x, 4) ? "" : "≈ ") + fmt(Math.round(x * 10 ** d) / 10 ** d, d);
+// ---- 2 ning darajasi
+const isPow2 = n => Number.isInteger(n) && n > 0 && (n & (n - 1)) === 0 && n < 2 ** 31 || (n >= 2 ** 31 && Number.isInteger(Math.log2(n)));
+function bitsFor(N) { if (N <= 1) return 0; let i = 0; while (2 ** i < N) i++; return i; } // ⌈log₂N⌉
+const log2 = x => Math.log2(x);
+
+// ---- o‘lchov birliklari (maktab: 1 KB = 1024 bayt)
+const UNITS = ["bit", "bayt", "KB", "MB", "GB", "TB"];
+const UNIT_BITS = { bit: 1, bayt: 8, KB: 8 * 1024, MB: 8 * 1024 ** 2, GB: 8 * 1024 ** 3, TB: 8 * 1024 ** 4 };
+const toBits = (v, u) => v * UNIT_BITS[u];
+const fromBits = (b, u) => b / UNIT_BITS[u];
+const convert = (v, from, to) => fromBits(toBits(v, from), to);
+// o‘tkazish qadamlari: [{from,to,op:"×8"|"÷1024", val}]
+function convertSteps(v, from, to) {
+  const a = UNITS.indexOf(from), b = UNITS.indexOf(to); const steps = []; let cur = v;
+  if (a === b) return { steps, result: v };
+  const dir = b > a ? 1 : -1;
+  for (let k = a; k !== b; k += dir) {
+    const lo = Math.min(k, k + dir); const f = lo === 0 ? 8 : 1024;
+    cur = dir > 0 ? cur / f : cur * f;
+    steps.push({ from: UNITS[k], to: UNITS[k + dir], op: (dir > 0 ? "÷" : "×") + f, val: cur });
+  }
+  return { steps, result: cur };
+}
+// eng qulay birlik
+function bestUnit(bits) {
+  let u = "bit";
+  for (const x of UNITS) if (bits >= UNIT_BITS[x] && (x === "bit" || bits / UNIT_BITS[x] >= 1)) u = x;
+  if (u === "bit" && bits % 8 === 0 && bits >= 8) u = "bayt";
+  return u;
+}
+
+// ---- matn
+const textVolume = (K, i) => K * i;
+// Windows-1251 (kirill) jadvali
+const CP1251_EXTRA = { "Ё": 168, "ё": 184, "Ў": 161, "ў": 162, "«": 171, "»": 187, "–": 150, "—": 151, "№": 185 };
+function cp1251(ch) {
+  const c = ch.codePointAt(0);
+  if (c < 128) return c;
+  if (c >= 0x410 && c <= 0x44F) return c - 0x410 + 192;
+  if (ch in CP1251_EXTRA) return CP1251_EXTRA[ch];
+  return null;
+}
+function utf8Bytes(cp) {
+  if (cp < 0x80) return [cp];
+  if (cp < 0x800) return [0xC0 | cp >> 6, 0x80 | cp & 63];
+  if (cp < 0x10000) return [0xE0 | cp >> 12, 0x80 | cp >> 6 & 63, 0x80 | cp & 63];
+  return [0xF0 | cp >> 18, 0x80 | cp >> 12 & 63, 0x80 | cp >> 6 & 63, 0x80 | cp & 63];
+}
+function utf16Bytes(cp) {
+  if (cp < 0x10000) return [cp >> 8, cp & 255];
+  const v = cp - 0x10000, hi = 0xD800 + (v >> 10), lo = 0xDC00 + (v & 1023);
+  return [hi >> 8, hi & 255, lo >> 8, lo & 255];
+}
+const ENCODINGS = { ascii: "ASCII (7 bit → 1 bayt)", cp1251: "Windows-1251 (8 bit)", utf8: "UTF-8 (1–4 bayt)", utf16: "UTF-16 (2 yoki 4 bayt)" };
+// har bir belgi: {ch, cp, code, bytes[] , ok}
+function encodeText(str, enc) {
+  const out = [];
+  for (const ch of Array.from(str)) {
+    const cp = ch.codePointAt(0); let bytes = null, code = cp;
+    if (enc === "ascii") { if (cp < 128) bytes = [cp]; }
+    else if (enc === "cp1251") { const c = cp1251(ch); if (c != null) { bytes = [c]; code = c; } }
+    else if (enc === "utf8") bytes = utf8Bytes(cp);
+    else bytes = utf16Bytes(cp);
+    out.push({ ch, cp, code, bytes, ok: !!bytes });
+  }
+  return out;
+}
+const bin = (n, w = 8) => n.toString(2).padStart(w, "0");
+const hex = (n, w = 2) => n.toString(16).toUpperCase().padStart(w, "0");
+function decodeBinary(s) { // "01001001 01010100" -> "IT"
+  const bits = s.replace(/[^01]/g, ""); if (!bits.length || bits.length % 8) return null;
+  let r = ""; for (let k = 0; k < bits.length; k += 8) r += String.fromCharCode(parseInt(bits.slice(k, k + 8), 2));
+  return r;
+}
+
+// ---- grafika
+const colorsFor = i => 2 ** i;
+const imageVolume = (w, h, i) => w * h * i; // bit
+const paletteVolume = (N, depth = 24) => N * depth; // bit
+
+// ---- tovush va video
+const soundVolume = (f, i, k, t) => f * i * k * t; // bit
+const videoVolume = (w, h, i, fps, t) => w * h * i * fps * t; // bit (tovushsiz)
+
+// ---- uzatish: V = v·t
+const transferTime = (Vbits, v) => Vbits / v;
+const transferVolume = (v, t) => v * t;
+
+// ---- shifrlar (lotin A–Z)
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function shiftChar(ch, k) {
+  const up = ch.toUpperCase(), i = AZ.indexOf(up); if (i < 0) return ch;
+  const r = AZ[((i + k) % 26 + 26) % 26]; return ch === up ? r : r.toLowerCase();
+}
+const caesar = (s, k) => Array.from(s).map(c => shiftChar(c, k)).join("");
+const atbash = s => Array.from(s).map(c => { const up = c.toUpperCase(), i = AZ.indexOf(up); if (i < 0) return c; const r = AZ[25 - i]; return c === up ? r : r.toLowerCase(); }).join("");
+function vigenere(s, key, dec) {
+  const ks = key.toUpperCase().replace(/[^A-Z]/g, ""); if (!ks) return s; let j = 0;
+  return Array.from(s).map(c => { if (AZ.indexOf(c.toUpperCase()) < 0) return c; const k = AZ.indexOf(ks[j++ % ks.length]); return shiftChar(c, dec ? -k : k); }).join("");
+}
+
+// ---- siqish va prefiks kod
+function rle(s) { let r = "", i = 0; const a = Array.from(s); while (i < a.length) { let j = i; while (j < a.length && a[j] === a[i]) j++; r += (j - i) + a[i]; i = j; } return r; }
+function prefixDecode(bits, code) { // code: {A:"0",B:"10"}
+  const inv = {}; Object.entries(code).forEach(([k, v]) => inv[v] = k); let cur = "", out = [];
+  for (const b of bits) { cur += b; if (cur in inv) { out.push(inv[cur]); cur = ""; } }
+  return cur ? null : out;
+}
+function isPrefixFree(code) { const v = Object.values(code); return v.every((a, i) => v.every((b, j) => i === j || !b.startsWith(a))); }
+
+// ---- Xartli va Shennon
+const hartley = N => log2(N);
+const shannon = ps => -ps.reduce((a, p) => a + (p > 0 ? p * log2(p) : 0), 0);
+const eventInfo = p => -log2(p);
+
+const API = { fmt, approx, isExact, isPow2, bitsFor, log2, UNITS, UNIT_BITS, toBits, fromBits, convert, convertSteps, bestUnit,
+  textVolume, cp1251, utf8Bytes, utf16Bytes, ENCODINGS, encodeText, bin, hex, decodeBinary,
+  colorsFor, imageVolume, paletteVolume, soundVolume, videoVolume, transferTime, transferVolume,
+  AZ, caesar, atbash, vigenere, rle, prefixDecode, isPrefixFree, hartley, shannon, eventInfo };
+if (typeof module !== "undefined" && module.exports) module.exports = API; else root.KD = API;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+// Axborotni kodlash — canvas sahnalari, test generatori va A4 varaq (brauzer va Node uchun).
+(function (root) {
+"use strict";
+const K = root.KD || (typeof require !== "undefined" ? require("./core.js") : null);
+const W = 1080, H = 1350, PW = 1240, PH = 1754;
+const COL = { dark: "#0B3A4A", ink: "#10212B", teal: "#0E8C8B", tealL: "#E4F3F2", amber: "#FFB020", red: "#E5484D", blue: "#3B6FE0", green: "#1E9E50", orange: "#F97316", muted: "#4F6470", line: "#C9DEDD", white: "#FFFFFF", redL: "#FDECEC", greenL: "#E3F5EA" };
+const SANS = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+const MONO = 'ui-monospace, Menlo, Consolas, "Courier New", monospace';
+const CREDIT = "Toshmatov Muhammad · Informatika o‘qituvchisi · AI mutaxassisi · Ohangaron shahri, 5-maktab";
+const LET = ["A", "B", "C", "D"];
+const f = K.fmt;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+
+// ---------------------------------------------------------------- chizish yordamchilari
+function rr(ctx, x, y, w, h, r, fill, stroke, lw) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 2; ctx.stroke(); }
+}
+function text(ctx, s, x, y, o = {}) {
+  ctx.font = `${o.bold ? "700 " : o.semi ? "600 " : ""}${o.size || 30}px ${o.mono ? MONO : SANS}`;
+  ctx.fillStyle = o.color || COL.ink; ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "alphabetic";
+  if (o.maxW) { let sz = o.size || 30; while (ctx.measureText(s).width > o.maxW && sz > 12) { sz -= 1; ctx.font = `${o.bold ? "700 " : ""}${sz}px ${o.mono ? MONO : SANS}`; } }
+  ctx.fillText(s, x, y);
+  return ctx.measureText(s).width;
+}
+function wrap(ctx, s, maxW, font) {
+  ctx.font = font; const out = [];
+  String(s).split("\n").forEach(par => {
+    let line = "";
+    par.split(" ").forEach(w => { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+    out.push(line);
+  });
+  return out;
+}
+function para(ctx, s, x, y, maxW, o = {}) {
+  const size = o.size || 30, lh = o.lh || size * 1.32, font = `${o.bold ? "700 " : ""}${size}px ${o.mono ? MONO : SANS}`;
+  const lines = wrap(ctx, s, maxW, font);
+  ctx.font = font; ctx.fillStyle = o.color || COL.ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
+  return y + lines.length * lh;
+}
+function arrow(ctx, x1, y1, x2, y2, color, w) {
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1), s = 16; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - s * Math.cos(a - 0.45), y2 - s * Math.sin(a - 0.45)); ctx.lineTo(x2 - s * Math.cos(a + 0.45), y2 - s * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+function frame(ctx, title, sub, w = W, h = H) {
+  ctx.fillStyle = COL.white; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = COL.dark; ctx.fillRect(0, 0, w, 176);
+  // bit-katakchalar motivi
+  const bits = "01000001";
+  for (let k = 0; k < 8; k++) rr(ctx, w - 60 - (8 - k) * 34, 36, 28, 40, 6, bits[k] === "1" ? COL.amber : "rgba(255,255,255,0.12)");
+  text(ctx, "INFORMATIKA · AXBOROTNI KODLASH", 60, 66, { size: 24, bold: true, color: "#9FD8D6" });
+  text(ctx, title, 60, 124, { size: 50, bold: true, color: COL.white, maxW: w - 120 });
+  if (sub) text(ctx, sub, 60, 160, { size: 25, color: COL.amber, maxW: w - 120 });
+  ctx.fillStyle = COL.tealL; ctx.fillRect(0, h - 64, w, 64);
+  text(ctx, CREDIT, w / 2, h - 24, { size: 21, color: COL.dark, align: "center", maxW: w - 60 });
+}
+function tip(ctx, title, body) {
+  const y = H - 64 - 186;
+  rr(ctx, 60, y, 960, 156, 22, "#FFF6E0", COL.amber, 3);
+  text(ctx, "💡 " + title, 92, y + 48, { size: 28, bold: true, color: "#8A5A00" });
+  para(ctx, body, 92, y + 92, 900, { size: 26, lh: 34, color: COL.ink });
+}
+// formulalar qadamlari bloki (animatsiya bilan)
+function stepsBox(ctx, x, y, w, lines, p, o = {}) {
+  const lh = o.lh || 66, h = lines.length * lh + 40;
+  rr(ctx, x, y, w, h, 22, o.fill || COL.tealL);
+  lines.forEach((l, k) => {
+    const a = seg(p, k / lines.length, (k + 0.85) / lines.length); if (a <= 0) return;
+    ctx.globalAlpha = ease(a);
+    const last = k === lines.length - 1, yy = y + 30 + k * lh;
+    ctx.beginPath(); ctx.arc(x + 44, yy + 22, 20, 0, 7); ctx.fillStyle = last ? COL.teal : COL.amber; ctx.fill();
+    text(ctx, String(k + 1), x + 44, yy + 31, { size: 24, bold: true, align: "center", color: last ? COL.white : COL.ink });
+    text(ctx, l, x + 82, yy + 34, { size: o.size || 33, bold: last, color: last ? COL.teal : COL.ink, maxW: w - 104, mono: o.mono });
+    ctx.globalAlpha = 1;
+  });
+  return y + h;
+}
+
+// ---------------------------------------------------------------- 1. Matn
+const ENC_SHORT = { ascii: "ASCII", cp1251: "Windows-1251", utf8: "UTF-8", utf16: "UTF-16" };
+function textState(str, enc) {
+  const rows = K.encodeText(str, enc);
+  const ok = rows.every(r => r.ok);
+  const bytes = ok ? rows.reduce((a, r) => a + r.bytes.length, 0) : null;
+  return { mode: "matn", str, enc, rows, ok, bytes, K: rows.length };
+}
+function drawText(ctx, st, p) {
+  frame(ctx, "Matnni kodlash", `${ENC_SHORT[st.enc]} jadvali: belgi → kod → ikkilik`);
+  const show = st.rows.slice(0, 9), more = st.rows.length - show.length;
+  text(ctx, "Belgi", 80, 236, { size: 24, bold: true, color: COL.muted });
+  text(ctx, st.enc === "utf8" || st.enc === "utf16" ? "Unicode" : "Kod", 210, 236, { size: 24, bold: true, color: COL.muted });
+  text(ctx, "Xotirada (ikkilik baytlar)", 400, 236, { size: 24, bold: true, color: COL.muted });
+  const rh = 84;
+  show.forEach((r, k) => {
+    const a = seg(p, 0.05 + k * 0.07, 0.05 + k * 0.07 + 0.12); if (a <= 0) return;
+    const y = 262 + k * rh; ctx.globalAlpha = ease(a);
+    rr(ctx, 60, y, 112, 68, 14, COL.amber);
+    text(ctx, r.ch === " " ? "␣" : r.ch, 116, y + 48, { size: 40, bold: true, align: "center" });
+    const codeS = st.enc === "utf8" || st.enc === "utf16" ? "U+" + K.hex(r.cp, 4) : String(r.code);
+    rr(ctx, 188, y, 190, 68, 14, COL.teal);
+    text(ctx, codeS, 283, y + 46, { size: codeS.length > 6 ? 26 : 34, bold: true, mono: true, align: "center", color: COL.white });
+    if (r.ok) {
+      const bs = r.bytes.map(b => K.bin(b)).join(" ");
+      rr(ctx, 394, y, 626, 68, 14, COL.dark);
+      text(ctx, bs, 410, y + 45, { size: r.bytes.length > 2 ? 24 : 30, bold: true, mono: true, color: COL.white, maxW: 520 });
+      text(ctx, r.bytes.length + " B", 1006, y + 45, { size: 22, bold: true, color: COL.amber, align: "right" });
+    } else {
+      rr(ctx, 394, y, 626, 68, 14, COL.redL, COL.red, 2);
+      text(ctx, "Bu jadvalda bunday belgi yo‘q", 414, y + 45, { size: 28, bold: true, color: COL.red });
+    }
+    ctx.globalAlpha = 1;
+  });
+  let y = 262 + show.length * rh + 6;
+  if (more > 0) { text(ctx, `… yana ${more} ta belgi`, 80, y + 30, { size: 26, color: COL.muted }); y += 44; }
+  const a = seg(p, 0.72, 0.95);
+  if (a > 0) {
+    ctx.globalAlpha = ease(a);
+    const by = y + 16;
+    rr(ctx, 60, by, 960, 200, 24, COL.tealL);
+    text(ctx, `K = ${st.K} belgi`, 96, by + 62, { size: 34, bold: true, color: COL.dark });
+    if (st.ok) {
+      text(ctx, `Hajm = ${f(st.bytes)} bayt = ${f(st.bytes * 8)} bit`, 96, by + 120, { size: 38, bold: true, color: COL.teal, maxW: 890 });
+      text(ctx, st.enc === "ascii" || st.enc === "cp1251" ? "Har bir belgi 1 bayt (8 bit)" : st.enc === "utf8" ? "UTF-8: lotin 1, kirill 2, emoji 4 bayt" : "UTF-16: ko‘p belgilar 2, emoji 4 bayt", 96, by + 170, { size: 26, color: COL.muted, maxW: 890 });
+    } else text(ctx, "Matnda jadvalda yo‘q belgi bor — boshqa kodlashni tanlang", 96, by + 125, { size: 30, bold: true, color: COL.red, maxW: 890 });
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------------------------------------------------------------- 2. Rasm
+function imageState(w, h, i) {
+  const bits = K.imageVolume(w, h, i);
+  return { mode: "rasm", w, h, i, N: K.colorsFor(i), bits };
+}
+// Namuna rasm: osmon, quyosh, uy (16×16), rang chuqurligiga moslab kvantlanadi
+function samplePixel(x, y) {
+  const n = 16; let r, g, b;
+  const sky = [70 + y * 6, 150 + y * 4, 235];
+  [r, g, b] = sky;
+  if (Math.hypot(x - 11.5, y - 3.5) < 2.6) [r, g, b] = [255, 196, 40];
+  if (y >= 12) [r, g, b] = [60 + (x * 7) % 30, 170, 70];
+  if (x >= 3 && x <= 8 && y >= 8 && y <= 12) [r, g, b] = [230, 230, 220];
+  if (y >= 5 && y <= 7 && x >= 2 + (7 - y) && x <= 9 - (7 - y)) [r, g, b] = [200, 60, 50];
+  if (x >= 5 && x <= 6 && y >= 10 && y <= 12) [r, g, b] = [120, 70, 40];
+  return [r, g, b];
+}
+function quantize(rgb, i) {
+  const [r, g, b] = rgb;
+  if (i >= 24) return rgb;
+  if (i === 16) return [r & 0xF8, g & 0xFC, b & 0xF8];
+  if (i === 1) { const L = 0.3 * r + 0.59 * g + 0.11 * b; return L > 140 ? [255, 255, 255] : [16, 33, 43]; }
+  const levels = 2 ** i; // kulrang shkala emas — palitra: eng yaqin rang
+  const pal = PALETTES[i]; let best = pal[0], bd = 1e9;
+  pal.forEach(c => { const d = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2; if (d < bd) { bd = d; best = c; } });
+  return best || [r, g, b, levels];
+}
+const hx = s => [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+const PALETTES = {
+  1: ["10212B", "FFFFFF"].map(hx),
+  2: ["10212B", "5577AA", "D04838", "FFFFFF"].map(hx),
+  4: ["000000", "800000", "008000", "808000", "000080", "800080", "008080", "C0C0C0", "808080", "FF0000", "00FF00", "FFFF00", "0000FF", "FF00FF", "00FFFF", "FFFFFF"].map(hx),
+};
+(function () { const p = []; for (let r = 0; r < 8; r++) for (let g = 0; g < 8; g++) for (let b = 0; b < 4; b++) p.push([Math.round(r * 255 / 7), Math.round(g * 255 / 7), Math.round(b * 255 / 3)]); PALETTES[8] = p; })();
+const rgbS = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+function drawImage(ctx, st, p) {
+  frame(ctx, "Rasmni kodlash", `${st.w} × ${st.h} piksel, rang chuqurligi i = ${st.i} bit`);
+  const n = 16, cs = 27, gx = 60, gy = 220, size = n * cs;
+  const shownRows = Math.ceil(ease(seg(p, 0, 0.45)) * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const c = y < shownRows ? quantize(samplePixel(x, y), st.i) : [240, 245, 245];
+    ctx.fillStyle = rgbS(c); ctx.fillRect(gx + x * cs, gy + y * cs, cs, cs);
+  }
+  ctx.strokeStyle = "rgba(16,33,43,0.18)"; ctx.lineWidth = 1;
+  for (let k = 0; k <= n; k++) { ctx.beginPath(); ctx.moveTo(gx + k * cs, gy); ctx.lineTo(gx + k * cs, gy + size); ctx.stroke(); ctx.beginPath(); ctx.moveTo(gx, gy + k * cs); ctx.lineTo(gx + size, gy + k * cs); ctx.stroke(); }
+  text(ctx, "Namuna: 16 × 16 piksel", gx, gy + size + 40, { size: 24, color: COL.muted });
+  // o‘ng tomon: ranglar soni va palitra
+  const rx = 540;
+  rr(ctx, rx, 220, 480, 150, 22, COL.dark);
+  text(ctx, `N = 2${sup(st.i)} = ${f(st.N)}`, rx + 30, 292, { size: 44, bold: true, color: COL.amber, maxW: 420 });
+  text(ctx, "ta rang", rx + 30, 340, { size: 28, color: COL.white });
+  if (PALETTES[st.i] && st.i <= 4) {
+    const pal = PALETTES[st.i], sw = Math.min(56, Math.floor(440 / Math.min(pal.length, 8)));
+    pal.forEach((c, k) => {
+      const x = rx + (k % 8) * (sw + 4), y = 392 + Math.floor(k / 8) * (sw + 34);
+      ctx.fillStyle = rgbS(c); ctx.fillRect(x, y, sw, sw); ctx.strokeStyle = COL.line; ctx.strokeRect(x, y, sw, sw);
+      text(ctx, K.bin(k, st.i), x + sw / 2, y + sw + 24, { size: st.i === 4 ? 15 : 20, mono: true, bold: true, align: "center", color: COL.dark });
+    });
+  } else {
+    for (let k = 0; k < 24; k++) { ctx.fillStyle = `hsl(${k * 15},75%,${st.i === 8 ? 55 : 50}%)`; ctx.fillRect(rx + k * 20, 392, 20, 60); }
+    text(ctx, st.i >= 24 ? "True Color: R, G, B — har biri 8 bit" : st.i === 16 ? "High Color: 5 + 6 + 5 bit" : "256 rangli palitra", rx, 490, { size: 25, color: COL.muted, maxW: 470 });
+  }
+  // 1-qator kodi
+  if (st.i <= 4) {
+    const a = seg(p, 0.3, 0.5);
+    if (a > 0) {
+      ctx.globalAlpha = ease(a);
+      const pal = PALETTES[st.i], idx = [];
+      for (let x = 0; x < 4; x++) { const c = quantize(samplePixel(x, 0), st.i); idx.push(pal.findIndex(q => q[0] === c[0] && q[1] === c[1] && q[2] === c[2])); }
+      text(ctx, "1-qatordagi dastlabki 4 piksel kodi:", rx, 556, { size: 24, color: COL.muted });
+      text(ctx, idx.map(v => K.bin(v, st.i)).join(" "), rx, 600, { size: 30, bold: true, mono: true, color: COL.teal, maxW: 470 });
+      ctx.globalAlpha = 1;
+    }
+  }
+  const bytes = st.bits / 8, kb = st.bits / 8192, mb = st.bits / 8388608;
+  const lines = [
+    "V = a · b · i",
+    `V = ${f(st.w)} · ${f(st.h)} · ${st.i} = ${f(st.bits)} bit`,
+    `${f(st.bits)} : 8 = ${f(bytes, 3)} bayt`,
+    mb >= 1 ? `≈ ${f(Math.round(kb * 100) / 100)} KB ≈ ${f(Math.round(mb * 100) / 100)} MB` : `${f(bytes, 3)} : 1024 = ${K.approx(kb, 3)} KB`,
+  ];
+  stepsBox(ctx, 60, 720, 960, lines, seg(p, 0.45, 1), { lh: 74 });
+  tip(ctx, "Esda tuting", "Hajm ranglar soniga emas, rang chuqurligi i ga bog‘liq: 256 rang → 8 bit, 65 536 rang → 16 bit, True Color → 24 bit.");
+}
+const sup = n => String(n).split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("");
+
+// ---------------------------------------------------------------- 3. Tovush
+function soundState(fq, i, k, t) { return { mode: "tovush", f: fq, i, k, t, bits: K.soundVolume(fq, i, k, t) }; }
+function drawSound(ctx, st, p) {
+  frame(ctx, "Tovushni kodlash", `${f(st.f)} Gs, ${st.i} bit, ${st.k === 1 ? "mono" : st.k === 2 ? "stereo" : st.k + " kanal"}, ${f(st.t)} s`);
+  const L = 90, R = 1010, T = 230, B = 640, mid = (T + B) / 2;
+  rr(ctx, 60, 208, 960, 456, 22, "#F7FBFB", COL.line, 2);
+  const levels = Math.min(2 ** st.i, 16);
+  const sig = x => 0.55 * Math.sin(x * 2 * Math.PI * 1.3) + 0.3 * Math.sin(x * 2 * Math.PI * 3.1 + 0.6);
+  const Y = v => mid - v * (B - T) / 2 / 0.9;
+  for (let q = 0; q <= levels; q++) { const v = -0.9 + q * 1.8 / levels; ctx.strokeStyle = "#CFE3E2"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(R, Y(v)); ctx.stroke(); }
+  ctx.setLineDash([]);
+  const pw = ease(seg(p, 0, 0.3));
+  ctx.strokeStyle = COL.teal; ctx.lineWidth = 6; ctx.beginPath();
+  for (let s = 0; s <= 300 * pw; s++) { const x = s / 300; const X = L + x * (R - L); s ? ctx.lineTo(X, Y(sig(x))) : ctx.moveTo(X, Y(sig(x))); }
+  ctx.stroke();
+  const ns = 24, shown = Math.floor(ease(seg(p, 0.25, 0.55)) * (ns + 1));
+  for (let s = 0; s < shown; s++) {
+    const x = s / ns, X = L + x * (R - L), v = sig(x);
+    const qi = clamp(Math.floor((v + 0.9) / (1.8 / levels)), 0, levels - 1), qv = -0.9 + (qi + 0.5) * 1.8 / levels;
+    ctx.strokeStyle = COL.orange; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X, mid); ctx.lineTo(X, Y(v)); ctx.stroke();
+    ctx.fillStyle = COL.dark; ctx.fillRect(X - 9, Y(qv) - 9, 18, 18);
+  }
+  text(ctx, `Diskretlash: sekundiga ${f(st.f)} ta o‘lchov · Kvantlash: 2${sup(st.i)} = ${f(2 ** st.i)} daraja` + (2 ** st.i > 16 ? " (rasmda 16 ta)" : ""), 60, 700, { size: 23, color: COL.muted, maxW: 960 });
+  const bytes = st.bits / 8, mb = st.bits / 8388608, kb = st.bits / 8192;
+  const lines = [
+    "V = f · i · k · t",
+    `V = ${f(st.f)} · ${st.i} · ${st.k} · ${f(st.t)}`,
+    `= ${f(st.bits)} bit = ${f(bytes, 3)} bayt`,
+    mb >= 1 ? `≈ ${f(Math.round(mb * 100) / 100)} MB` : `= ${K.approx(kb, 3)} KB`,
+  ];
+  stepsBox(ctx, 60, 740, 960, lines, seg(p, 0.55, 1), { lh: 72 });
+  tip(ctx, "Belgilar", "f — diskretlash chastotasi (Gs), i — kvantlash chuqurligi (bit), k — kanallar soni (mono 1, stereo 2), t — vaqt (s).");
+}
+
+// ---------------------------------------------------------------- 4. Birliklar
+function unitState(v, from, to) { const r = K.convertSteps(v, from, to); return { mode: "birlik", v, from, to, steps: r.steps, result: r.result }; }
+function drawUnits(ctx, st, p) {
+  frame(ctx, "Birliklarni o‘tkazish", `${f(st.v)} ${st.from} = ? ${st.to}`);
+  // zinapoya
+  K.UNITS.forEach((u, k) => {
+    const x = 60 + k * 162, act = (K.UNITS.indexOf(st.from) <= k && k <= K.UNITS.indexOf(st.to)) || (K.UNITS.indexOf(st.to) <= k && k <= K.UNITS.indexOf(st.from));
+    rr(ctx, x, 214, 146, 86, 16, act ? COL.teal : COL.tealL);
+    text(ctx, u, x + 73, 268, { size: 32, bold: true, align: "center", color: act ? COL.white : COL.dark });
+    if (k) text(ctx, k === 1 ? "×8" : "×1024", x - 8, 330, { size: 22, bold: true, align: "center", color: COL.red });
+  });
+  text(ctx, "Kattadan kichikka — ko‘paytiramiz, kichikdan kattaga — bo‘lamiz", 540, 376, { size: 25, color: COL.muted, align: "center", maxW: 960 });
+  const n = st.steps.length;
+  if (!n) { text(ctx, "Birliklar bir xil — o‘zgarmaydi", 540, 600, { size: 40, bold: true, align: "center", color: COL.teal }); return; }
+  const top = 420, bh = n > 3 ? 72 : 96, bottom = n > 3 ? 1262 : 1080, gap = Math.min(150, (bottom - top - bh - n * bh) / n), fs = n > 3 ? 36 : 44;
+  rr(ctx, 290, top, 500, bh, 20, COL.amber);
+  text(ctx, `${f(st.v)} ${st.from}`, 540, top + bh / 2 + fs * 0.36, { size: fs, bold: true, align: "center", maxW: 470 });
+  if (n <= 3) tip(ctx, "Birliklar zinapoyasi", "1 bayt = 8 bit · 1 KB = 1024 bayt · 1 MB = 1024 KB · 1 GB = 1024 MB · 1 TB = 1024 GB");
+  st.steps.forEach((s, k) => {
+    const a = seg(p, 0.08 + k / n * 0.8, 0.08 + (k + 0.9) / n * 0.8); if (a <= 0) return;
+    ctx.globalAlpha = ease(a);
+    const y0 = top + bh + k * (gap + bh), y1 = y0 + gap;
+    arrow(ctx, 540, y0 + 6, 540, y1 - 8, s.op[0] === "÷" ? COL.teal : COL.red, 6);
+    const lh2 = Math.min(56, gap - 6);
+    rr(ctx, 570, y0 + gap / 2 - lh2 / 2, 190, lh2, 14, s.op[0] === "÷" ? COL.tealL : COL.redL);
+    text(ctx, s.op, 665, y0 + gap / 2 + 11, { size: Math.min(32, lh2 - 8), bold: true, align: "center", color: s.op[0] === "÷" ? COL.teal : COL.red });
+    const last = k === n - 1;
+    rr(ctx, 240, y1, 600, bh, 20, last ? COL.dark : COL.tealL);
+    text(ctx, `${fmtV(s.val)} ${s.to}`, 540, y1 + bh / 2 + fs * 0.36, { size: fs, bold: true, align: "center", color: last ? COL.amber : COL.dark, maxW: 570 });
+    ctx.globalAlpha = 1;
+  });
+}
+const fmtV = v => {
+  if (v > 0 && v < 0.001) { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `≈ ${f(Math.round(m * 100) / 100)} · 10${"⁻" + sup(-e)}`; }
+  return Number.isInteger(v) || K.isExact(v, 6) ? f(v, 6) : K.approx(v, 4);
+};
+
+// ---------------------------------------------------------------- 5. Uzatish
+function transferState(V, unit, v, vunit) {
+  const vb = v * (vunit === "Kbit/s" ? 1024 : vunit === "Mbit/s" ? 1048576 : 1);
+  const bits = K.toBits(V, unit);
+  return { mode: "uzatish", V, unit, v, vunit, vb, bits, t: K.transferTime(bits, vb) };
+}
+function drawTransfer(ctx, st, p) {
+  frame(ctx, "Axborot uzatish", `${f(st.V)} ${st.unit} fayl, tezlik ${f(st.v)} ${st.vunit}`);
+  // kompyuter — kanal — telefon
+  rr(ctx, 70, 240, 220, 160, 20, COL.dark); text(ctx, "Yuboruvchi", 180, 430, { size: 26, color: COL.muted, align: "center" });
+  rr(ctx, 790, 240, 220, 160, 20, COL.dark); text(ctx, "Qabul qiluvchi", 900, 430, { size: 26, color: COL.muted, align: "center" });
+  text(ctx, "💻", 180, 345, { size: 70, align: "center" }); text(ctx, "📱", 900, 345, { size: 70, align: "center" });
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(300, 320); ctx.lineTo(780, 320); ctx.stroke();
+  const pr = ease(seg(p, 0, 0.5));
+  for (let k = 0; k < 8; k++) {
+    const x = 300 + ((pr * 480 + k * 60) % 480);
+    rr(ctx, x - 18, 298, 36, 44, 8, k % 3 ? COL.amber : COL.teal);
+    text(ctx, k % 3 ? "1" : "0", x, 332, { size: 26, bold: true, mono: true, align: "center", color: COL.ink });
+  }
+  text(ctx, `v = ${f(st.vb)} bit/s`, 540, 285, { size: 28, bold: true, color: COL.teal, align: "center" });
+  rr(ctx, 60, 470, 960, 120, 22, COL.dark);
+  text(ctx, "V = v · t    →    t = V : v", 540, 548, { size: 46, bold: true, align: "center", color: COL.amber });
+  const tTxt = st.t >= 60 ? ` ≈ ${f(Math.floor(st.t / 60))} daq ${f(Math.round(st.t % 60))} s` : "";
+  const lines = [
+    `V = ${f(st.V)} ${st.unit} = ${f(st.bits)} bit`,
+    st.vunit === "bit/s" ? `v = ${f(st.vb)} bit/s` : `v = ${f(st.v)} ${st.vunit} = ${f(st.vb)} bit/s`,
+    `t = ${f(st.bits)} : ${f(st.vb)}`,
+    `t = ${fmtV(st.t)} s${tTxt}`,
+  ];
+  stepsBox(ctx, 60, 640, 960, lines, seg(p, 0.4, 1), { lh: 76 });
+  tip(ctx, "Diqqat", "Tezlik odatda bit/s da, fayl hajmi esa bayt, KB yoki MB da beriladi — avval hammasini bitga o‘tkazing. 1 Kbit/s = 1024 bit/s.");
+}
+
+// ---------------------------------------------------------------- 6. Shifr
+function cipherState(method, str, key, dec) {
+  const up = String(str).toUpperCase();
+  let out, k = 0;
+  if (method === "caesar") { k = ((parseInt(key, 10) || 0) % 26 + 26) % 26; out = K.caesar(up, dec ? -k : k); }
+  else if (method === "atbash") out = K.atbash(up);
+  else { const kk = String(key || "").toUpperCase().replace(/[^A-Z]/g, "") || "KOD"; key = kk; out = K.vigenere(up, kk, dec); }
+  return { mode: "shifr", method, str: up, key, k, dec: !!dec, out };
+}
+const CNAME = { caesar: "Sezar shifri", atbash: "Atbash shifri", vigenere: "Vijener shifri" };
+function drawCipher(ctx, st, p) {
+  frame(ctx, CNAME[st.method], (st.dec ? "Deshifrlash" : "Shifrlash") + (st.method === "caesar" ? `, kalit k = ${st.k}` : st.method === "vigenere" ? `, kalit so‘z: ${st.key}` : ""));
+  const used = new Set(Array.from(st.str));
+  if (st.method !== "vigenere") {
+    const cw = 37, x0 = 60;
+    K.AZ.split("").forEach((c, i) => {
+      const e = st.method === "caesar" ? K.caesar(c, st.k) : K.atbash(c);
+      const on = st.dec ? used.has(e) : used.has(c);
+      rr(ctx, x0 + i * cw, 230, cw - 4, 56, 8, on ? COL.amber : COL.tealL);
+      text(ctx, c, x0 + i * cw + (cw - 4) / 2, 268, { size: 24, bold: true, mono: true, align: "center" });
+      rr(ctx, x0 + i * cw, 330, cw - 4, 56, 8, on ? COL.teal : COL.dark);
+      text(ctx, e, x0 + i * cw + (cw - 4) / 2, 368, { size: 24, bold: true, mono: true, align: "center", color: COL.white });
+    });
+    text(ctx, st.method === "caesar" ? `↓ har harf ${st.k} ta o‘ngga suriladi` : "↓ alifbo teskari: A ↔ Z, B ↔ Y …", 60, 318, { size: 20, bold: true, color: COL.red });
+    text(ctx, "Ochiq matn harfi (tepada) → shifr harfi (pastda)", 60, 430, { size: 24, color: COL.muted });
+  } else {
+    text(ctx, "Har bir harf kalit so‘zning mos harfi raqamicha suriladi (A=0, B=1, …, Z=25).", 60, 250, { size: 25, color: COL.muted, maxW: 960 });
+    const letters = Array.from(st.str).filter(c => K.AZ.includes(c)).slice(0, 10), kk = st.key;
+    const cw = 92;
+    ["Matn", "Kalit", "Siljish", "Natija"].forEach((h, r) => text(ctx, h, 60, 336 + r * 76, { size: 24, bold: true, color: COL.muted }));
+    letters.forEach((c, j) => {
+      const kc = kk[j % kk.length], sh = K.AZ.indexOf(kc), res = K.vigenere(c, kc, st.dec), x = 200 + j * cw;
+      rr(ctx, x, 296, cw - 8, 60, 10, COL.amber); text(ctx, c, x + (cw - 8) / 2, 338, { size: 30, bold: true, mono: true, align: "center" });
+      rr(ctx, x, 372, cw - 8, 60, 10, COL.tealL); text(ctx, kc, x + (cw - 8) / 2, 414, { size: 30, bold: true, mono: true, align: "center", color: COL.dark });
+      text(ctx, (st.dec ? "−" : "+") + sh, x + (cw - 8) / 2, 490, { size: 26, bold: true, align: "center", color: COL.red });
+      rr(ctx, x, 524, cw - 8, 60, 10, COL.teal); text(ctx, res, x + (cw - 8) / 2, 566, { size: 30, bold: true, mono: true, align: "center", color: COL.white });
+    });
+  }
+  const a = ease(seg(p, 0.1, 0.9)), y = 640;
+  rr(ctx, 60, y, 960, 170, 22, COL.tealL);
+  text(ctx, st.dec ? "Shifrlangan matn" : "Ochiq matn", 96, y + 52, { size: 25, color: COL.muted });
+  para(ctx, st.str, 96, y + 106, 890, { size: 40, bold: true, mono: true, color: COL.dark });
+  rr(ctx, 60, y + 200, 960, 220, 22, COL.dark);
+  text(ctx, st.dec ? "Ochilgan matn" : "Shifrlangan matn", 96, y + 252, { size: 25, color: "#9FD8D6" });
+  const chars = Array.from(st.out), n = Math.round(a * chars.length);
+  para(ctx, chars.slice(0, n).join(""), 96, y + 312, 890, { size: 44, bold: true, mono: true, color: COL.amber });
+  tip(ctx, "Bilasizmi?", st.method === "caesar" ? "Sezar shifrini 25 ta kalitni birma-bir sinab ochish mumkin, shuning uchun u ishonchsiz." : st.method === "atbash" ? "Atbashni ikki marta qo‘llasangiz, matn o‘z holiga qaytadi: shifrlash va ochish bir xil." : "Vijenerda bir xil harf turli harflarga aylanadi, shuning uchun uni chastota bo‘yicha ochish qiyin.");
+}
+
+// ---------------------------------------------------------------- 7. Fano daraxti
+function fanoState(codes, msg) {
+  // codes: [[harf, kod], ...]
+  const N = { "": { p: "", kids: {} } };
+  codes.forEach(([l, c]) => {
+    for (let k = 1; k <= c.length; k++) { const p = c.slice(0, k); if (!N[p]) N[p] = { p, kids: {} }; N[p.slice(0, -1)].kids[p.slice(-1)] = p; }
+    N[c].letter = N[c].letter ? N[c].letter + "/" + l : l;
+  });
+  const conflicts = [];
+  codes.forEach(([a, ca], i) => codes.forEach(([b, cb], j) => { if (i !== j && cb.startsWith(ca) && (ca !== cb || i < j)) conflicts.push([a, ca, b, cb]); }));
+  const ok = conflicts.length === 0;
+  // bo‘sh shoxlar: harfsiz ichki tugundan chiqmagan shox
+  const free = [];
+  Object.values(N).forEach((n) => { if (n.letter) return; ["0", "1"].forEach((b) => { if (!n.kids[b]) free.push(n.p + b); }); });
+  free.sort((a, b) => a.length - b.length || a.localeCompare(b));
+  // dekodlash
+  let segs = [], rest = "", decOk = false;
+  if (ok && msg) {
+    const inv = {}; codes.forEach(([l, c]) => { inv[c] = l; });
+    let cur = "";
+    for (const b of msg) { cur += b; if (inv[cur] != null) { segs.push({ bits: cur, letter: inv[cur] }); cur = ""; } else if (!N[cur]) { rest = cur; break; } }
+    if (!rest) rest = cur;
+    decOk = !rest && segs.length > 0;
+  }
+  const depth = Math.max(1, ...Object.keys(N).map((p) => p.length));
+  return { mode: "fano", codes, N, ok, conflicts, free, msg, segs, rest, decOk, depth };
+}
+function drawFano(ctx, st, p) {
+  frame(ctx, "Fano daraxti", "Chapga — 0, o‘ngga — 1 · harflar faqat shox uchida (bargda) turadi");
+  // kodlar qatori
+  let x = 60, ry = 200;
+  st.codes.forEach(([l, c]) => {
+    const t = `${l} = ${c}`; ctx.font = `700 24px ${MONO}`; const w = ctx.measureText(t).width + 26;
+    if (x + w > 1020) { x = 60; ry += 60; }
+    rr(ctx, x, ry, w, 48, 12, COL.tealL); text(ctx, t, x + 13, ry + 33, { size: 24, bold: true, mono: true, color: COL.dark }); x += w + 10;
+  });
+  // joylashuv
+  const N = {}; Object.keys(st.N).forEach((q) => { N[q] = { ...st.N[q], kids: { ...st.N[q].kids } }; });
+  if (st.ok) st.free.forEach((q) => { N[q] = { p: q, kids: {}, free: true }; N[q.slice(0, -1)].kids[q.slice(-1)] = q; });
+  const xs = {}, leaves = [];
+  const dfs = (q) => { const k = N[q].kids; if (!k["0"] && !k["1"]) { leaves.push(q); return; } if (k["0"]) dfs(k["0"]); if (k["1"]) dfs(k["1"]); };
+  dfs("");
+  const X0 = 80, TW = 920; leaves.forEach((q, i) => { xs[q] = X0 + TW * (i + 0.5) / leaves.length; });
+  const fill = (q) => { if (xs[q] != null) return xs[q]; const k = N[q].kids; const a = k["0"] ? fill(k["0"]) : null, b = k["1"] ? fill(k["1"]) : null; xs[q] = a != null && b != null ? (a + b) / 2 : a != null ? a + 70 : b - 70; return xs[q]; };
+  fill("");
+  const depth = Math.max(1, ...Object.keys(N).map((q) => q.length));
+  const R = leaves.length > 9 ? 22 : 30, Y0 = ry + 110, lh = Math.min(150, (725 - Y0 - R - 30) / depth);
+  const yOf = (q) => Y0 + q.length * lh;
+  const shown = ease(seg(p, 0, 0.45)) * (depth + 0.999);
+  // dekodlash animatsiyasi: hozirgi bo‘lak yo‘li
+  const nSeg = st.segs.length, dp = seg(p, 0.5, 1), curK = nSeg ? Math.min(nSeg - 1, Math.floor(dp * nSeg)) : -1;
+  const hl = p >= 0.5 && curK >= 0 && p < 1 ? st.segs[curK].bits : null;
+  const onHl = (q) => hl != null && q && hl.startsWith(q);
+  const bad = (q) => N[q].letter && (N[q].kids["0"] || N[q].kids["1"]);
+  Object.keys(N).filter((q) => q && q.length <= shown).forEach((q) => {
+    const par = q.slice(0, -1), hot = onHl(q);
+    ctx.strokeStyle = hot ? COL.red : N[q].free ? COL.green : COL.dark; ctx.lineWidth = hot ? 9 : 5;
+    ctx.setLineDash(N[q].free ? [12, 10] : []);
+    ctx.beginPath(); ctx.moveTo(xs[par], yOf(par)); ctx.lineTo(xs[q], yOf(q)); ctx.stroke(); ctx.setLineDash([]);
+    const mx = (xs[par] + xs[q]) / 2, my = (yOf(par) + yOf(q)) / 2, z = q.slice(-1) === "0";
+    text(ctx, q.slice(-1), z ? mx - 26 : mx + 26, my + 2, { size: 28, bold: true, mono: true, align: "center", color: hot ? COL.red : z ? COL.teal : COL.orange });
+  });
+  Object.keys(N).filter((q) => q.length <= shown).forEach((q) => {
+    const n = N[q], cx = xs[q], cy = yOf(q);
+    if (q === "") { ctx.beginPath(); ctx.arc(cx, cy, 24, 0, 7); ctx.fillStyle = COL.dark; ctx.fill(); text(ctx, "ildiz", cx + 34, cy + 8, { size: 22, color: COL.muted }); return; }
+    if (n.free) {
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = COL.white; ctx.fill(); ctx.setLineDash([8, 6]); ctx.strokeStyle = COL.green; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
+      text(ctx, "?", cx, cy + R * 0.36, { size: R, bold: true, align: "center", color: COL.green });
+      text(ctx, q, cx, cy + R + 28, { size: 22, bold: true, mono: true, align: "center", color: COL.green });
+      return;
+    }
+    if (n.letter) {
+      const b = bad(q), hot = hl === q;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = b || hot ? COL.red : COL.amber; ctx.fill();
+      text(ctx, n.letter, cx, cy + R * 0.36, { size: R * 1.0, bold: true, align: "center", color: b || hot ? COL.white : COL.ink, maxW: R * 1.8 });
+      text(ctx, q, cx, cy + R + 28, { size: 22, bold: true, mono: true, align: "center", color: b ? COL.red : COL.dark });
+    } else { ctx.beginPath(); ctx.arc(cx, cy, 14, 0, 7); ctx.fillStyle = onHl(q) ? COL.red : COL.teal; ctx.fill(); }
+  });
+  // xulosa
+  const vy = 760;
+  if (st.ok) {
+    rr(ctx, 60, vy, 960, 84, 20, COL.greenL);
+    text(ctx, "✓ Fano sharti bajariladi: hamma harf bargda", 90, vy + 54, { size: 32, bold: true, color: COL.green, maxW: 900 });
+  } else {
+    const c = st.conflicts[0];
+    rr(ctx, 60, vy, 960, 84, 20, COL.redL);
+    text(ctx, c[1] === c[3] ? `✗ Buzilgan: ${c[0]} va ${c[2]} kodi bir xil (${c[1]})` : `✗ Buzilgan: ${c[0]} (${c[1]}) — ${c[2]} (${c[3]}) kodining boshi`, 90, vy + 54, { size: 32, bold: true, color: COL.red, maxW: 900 });
+  }
+  // dekodlash bloki
+  const by = 870;
+  rr(ctx, 60, by, 960, 180, 22, COL.dark);
+  if (!st.msg) text(ctx, "Xabar kiritilmagan", 96, by + 100, { size: 30, color: "#9FD8D6" });
+  else if (!st.ok) { text(ctx, `Xabar: ${st.msg}`, 96, by + 60, { size: 28, mono: true, bold: true, color: COL.white, maxW: 890 }); para(ctx, "Shart buzilgani uchun xabarni bir xil o‘qib bo‘lmaydi.", 96, by + 120, 890, { size: 28, color: COL.amber }); }
+  else {
+    text(ctx, "Xabarni o‘qish: bargga yetgach harfni yozib, ildizga qaytamiz", 96, by + 46, { size: 24, color: "#9FD8D6", maxW: 890 });
+    const k = p < 0.5 ? 0 : p >= 1 ? nSeg : curK + 1;
+    let xx = 96; const cw = Math.min(150, 880 / Math.max(1, nSeg + (st.rest ? 1 : 0)));
+    st.segs.forEach((sg, i) => {
+      const on = i < k, sz = Math.min(26, (cw - 12) / Math.max(1, sg.bits.length) * 1.5);
+      rr(ctx, xx, by + 66, cw - 10, 50, 10, on ? (i === curK && p < 1 ? COL.red : COL.teal) : "rgba(255,255,255,0.12)");
+      text(ctx, sg.bits, xx + (cw - 10) / 2, by + 100, { size: sz, bold: true, mono: true, align: "center", color: COL.white });
+      if (on) text(ctx, sg.letter, xx + (cw - 10) / 2, by + 158, { size: 34, bold: true, align: "center", color: COL.amber, maxW: cw - 12 });
+      xx += cw;
+    });
+    if (st.rest) { rr(ctx, xx, by + 66, cw - 10, 50, 10, COL.red); text(ctx, st.rest, xx + (cw - 10) / 2, by + 100, { size: 24, bold: true, mono: true, align: "center", color: COL.white }); if (p >= 1) text(ctx, "?", xx + (cw - 10) / 2, by + 158, { size: 34, bold: true, align: "center", color: COL.red }); }
+  }
+  const fr = st.free[0];
+  tip(ctx, "Yangi harf qo‘shish", !st.ok ? "Avval shartni tuzating: harf turgan joydan pastga shox chiqmasin. Harfni bo‘sh bargga ko‘chiring." : fr ? `Yashil “?” — bo‘sh shox. Yangi harf uchun eng qisqa kod: ${fr}. ${st.free.length > 1 ? "Boshqa bo‘sh shoxlar: " + st.free.slice(1, 5).join(", ") + "." : ""}` : "Bo‘sh shox qolmagan. Yangi harf uchun biror harfni bir qadam pastga surib, shoxni ikkiga bo‘lish kerak (masalan, 1 → 10 va 11).");
+}
+
+const SCENES = { matn: drawText, rasm: drawImage, tovush: drawSound, birlik: drawUnits, uzatish: drawTransfer, shifr: drawCipher, fano: drawFano };
+function drawScene(ctx, st, p) { ctx.save(); SCENES[st.mode](ctx, st, p == null ? 1 : p); ctx.restore(); }
+
+// ---------------------------------------------------------------- test generatori
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const TYPES = {
+  birlik: { name: "Birliklar" }, alifbo: { name: "Alifbo quvvati" }, matn: { name: "Matn hajmi" }, ascii: { name: "ASCII kodlar" },
+  rasm: { name: "Rasm" }, tovush: { name: "Tovush" }, uzatish: { name: "Uzatish" }, shifr: { name: "Shifrlar" }, axborot: { name: "Axborot miqdori" },
+};
+function numOpts(rng, ans, wrongs, unit) {
+  const set = []; const add = v => { if (v > 0 && isFinite(v) && !set.some(x => Math.abs(x - v) < 1e-9) && Math.abs(v - ans) > 1e-9) set.push(v); };
+  wrongs.forEach(add);
+  let m = 2; while (set.length < 3) { add(ans * m); add(ans / m); add(ans + m); m++; }
+  return mix(rng, [ans, ...set.slice(0, 3)].map(v => fmtV(v) + (unit ? " " + unit : "")), 0);
+}
+function mix(rng, opts, ci) { // opts[ci] — to‘g‘ri
+  const idx = [0, 1, 2, 3].sort(() => rng() - 0.5); return { opts: idx.map(i => opts[i]), ci: idx.indexOf(ci) };
+}
+const pick = (rng, a) => a[Math.floor(rng() * a.length)];
+const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+// Yechim: Berilgan / Topish kerak / Formula / qadamlar / Javob
+function SOL(given, find, formula, steps, answer) {
+  const sol = { given, find, formula, steps, answer };
+  const explain = [
+    "Berilgan: " + given.join("; "),
+    "Topish kerak: " + find,
+    formula ? "Formula: " + formula : null,
+    ...steps.map((s, k) => `${k + 1}) ${s}`),
+    "Javob: " + answer,
+  ].filter(Boolean).join("\n");
+  return { sol, explain };
+}
+const P2 = k => "2" + sup(k);
+const GEN = {
+  birlik(rng, L) {
+    if (L === 1) {
+      const n = ri(rng, 2, 12);
+      if (rng() < 0.5) return { q: `${n} bayt necha bit?`, ...numOpts(rng, n * 8, [n / 8, n * 1024, n + 8], "bit"),
+        ...SOL([`hajm = ${n} bayt`], "shu hajm bitda", "1 bayt = 8 bit",
+          ["Bayt katta birlik, bit kichik birlik. Kattadan kichikka o‘tganda ko‘paytiramiz.", `Har bir baytda 8 bit bor, demak ${n} baytda: ${n} · 8 = ${n * 8} bit.`], `${n * 8} bit`) };
+      return { q: `${n} KB necha bayt?`, ...numOpts(rng, n * 1024, [n * 1000, n * 8, n * 8192], "bayt"),
+        ...SOL([`hajm = ${n} KB`], "shu hajm baytda", "1 KB = 1024 bayt (1000 emas!)",
+          ["KB katta birlik, bayt kichik birlik — ko‘paytiramiz.", `Har bir KB da 1024 bayt bor: ${n} · 1024 = ${f(n * 1024)} bayt.`], `${f(n * 1024)} bayt`) };
+    }
+    if (L === 2) {
+      const k = ri(rng, 14, 20), r = k - 13;
+      return { q: `${P2(k)} bit necha KB?`, ...numOpts(rng, 2 ** r, [2 ** (k - 10), 2 ** (k - 3), 2 ** (k - 12)], "KB"),
+        ...SOL([`hajm = ${P2(k)} bit`], "shu hajm KB da", `1 bayt = 8 bit = ${P2(3)} bit, 1 KB = 1024 bayt = ${P2(10)} bayt`,
+          [`Bitdan baytga o‘tamiz: 8 ga, ya’ni ${P2(3)} ga bo‘lamiz. Darajalarni bo‘lishda ko‘rsatkichlar ayriladi: ${P2(k)} : ${P2(3)} = ${P2(k - 3)} bayt.`,
+           `Baytdan KB ga o‘tamiz: 1024 ga, ya’ni ${P2(10)} ga bo‘lamiz: ${P2(k - 3)} : ${P2(10)} = ${P2(r)} KB.`,
+           `${P2(r)} ni hisoblaymiz: ${P2(r)} = ${f(2 ** r)}.`], `${f(2 ** r)} KB`) };
+    }
+    const m = pick(rng, [0.25, 0.5, 1.5, 2, 3]);
+    return { q: `${f(m)} MB necha KB?`, ...numOpts(rng, m * 1024, [m * 1000, m * 8192, m * 1024 * 1024], "KB"),
+      ...SOL([`hajm = ${f(m)} MB`], "shu hajm KB da", "1 MB = 1024 KB",
+        ["MB katta birlik, KB kichik birlik — ko‘paytiramiz.", `${f(m)} · 1024 = ${f(m * 1024)} KB.`], `${f(m * 1024)} KB`) };
+  },
+  alifbo(rng, L) {
+    if (L === 1) {
+      const i = ri(rng, 2, 8), N = 2 ** i;
+      return { q: `Alifbo ${N} ta belgidan iborat. Bitta belgi necha bit?`, ...numOpts(rng, i, [N / 2, i + 1, i - 1, N], "bit"),
+        ...SOL([`alifbo quvvati N = ${N} (alifbodagi belgilar soni)`], "bitta belgining axborot hajmi i (bitda)", "N = 2ⁱ",
+          [`${N} ni 2 ning darajasi ko‘rinishida yozamiz: ${N} = ${Array(i).fill(2).join(" · ")} = ${P2(i)}.`, `N = 2ⁱ bo‘lgani uchun 2ⁱ = ${P2(i)}, demak i = ${i}.`], `${i} bit`) };
+    }
+    if (L === 2) {
+      const N = pick(rng, [10, 20, 26, 29, 33, 36, 40, 50, 70, 100, 150]), i = K.bitsFor(N);
+      return { q: `${N} ta belgili alifboda 1 belgi uchun eng kamida necha bit kerak?`, ...numOpts(rng, i, [i - 1, i + 1, N / 8], "bit"),
+        ...SOL([`alifbo quvvati N = ${N}`], "1 belgi uchun eng kam bitlar soni i", "i bit bilan 2ⁱ ta turli kod yozish mumkin; 2ⁱ ≥ N bo‘lishi kerak",
+          [`${N} soni 2 ning darajasi emas, shuning uchun yonidagi darajalarni topamiz.`,
+           `${P2(i - 1)} = ${2 ** (i - 1)} — bu ${N} dan kichik, ${i - 1} bit hamma belgiga yetmaydi.`,
+           `${P2(i)} = ${2 ** i} — bu ${N} dan katta yoki teng, ${i} bit yetadi.`], `${i} bit`) };
+    }
+    const i = ri(rng, 4, 8), Kc = 2 ** ri(rng, 9, 12), kb = Kc * i / 8192;
+    if (!K.isExact(kb, 3)) return GEN.alifbo(rng, 2);
+    return { q: `${f(Kc)} belgili xabar ${f(kb)} KB hajmga ega. Alifbo quvvati necha?`, ...numOpts(rng, 2 ** i, [i, 2 ** (i + 1), 2 ** (i - 1)], ""),
+      ...SOL([`belgilar soni K = ${f(Kc)}`, `xabar hajmi I = ${f(kb)} KB`], "alifbo quvvati N", "I = K · i,  N = 2ⁱ",
+        [`Hajmni bitga o‘tkazamiz: 1 KB = 1024 bayt, 1 bayt = 8 bit, demak ${f(kb)} KB = ${f(kb)} · 1024 · 8 = ${f(Kc * i)} bit.`,
+         `I = K · i dan bitta belgi hajmi: i = I : K = ${f(Kc * i)} : ${f(Kc)} = ${i} bit.`,
+         `Alifbo quvvati: N = 2ⁱ = ${P2(i)} = ${2 ** i}.`], `${2 ** i} ta belgi`) };
+  },
+  matn(rng, L) {
+    if (L === 1) {
+      const Kc = ri(rng, 10, 60), i = pick(rng, [8, 16]);
+      return { q: `Matnda ${Kc} ta belgi, har biri ${i} bit. Hajmi necha bayt?`, ...numOpts(rng, Kc * i / 8, [Kc * i, Kc, Kc * i / 16], "bayt"),
+        ...SOL([`belgilar soni K = ${Kc}`, `1 belgi hajmi i = ${i} bit`], "matn hajmi I (baytda)", "I = K · i",
+          [`Butun matn hajmi: I = ${Kc} · ${i} = ${Kc * i} bit.`, `Baytga o‘tkazamiz (1 bayt = 8 bit, 8 ga bo‘lamiz): ${Kc * i} : 8 = ${Kc * i / 8} bayt.`], `${Kc * i / 8} bayt`) };
+    }
+    if (L === 2) {
+      const pg = ri(rng, 2, 8) * 4, rows = pick(rng, [32, 64]), cols = 64, Kc = pg * rows * cols, kb = Kc / 1024;
+      return { q: `${pg} bet, har betda ${rows} qator, qatorda ${cols} belgi (1 belgi = 8 bit). Hajm necha KB?`, ...numOpts(rng, kb, [kb * 8, Kc / 1000, kb / 8], "KB"),
+        ...SOL([`${pg} bet`, `1 betda ${rows} qator`, `1 qatorda ${cols} belgi`, "1 belgi = 8 bit = 1 bayt"], "matn hajmi (KB da)", "K = betlar · qatorlar · belgilar,  I = K · i",
+          [`Jami belgilar: K = ${pg} · ${rows} · ${cols} = ${f(Kc)} ta.`, `Har bir belgi 8 bit = 1 bayt, shuning uchun I = ${f(Kc)} · 1 bayt = ${f(Kc)} bayt.`,
+           `KB ga o‘tkazamiz (1 KB = 1024 bayt): ${f(Kc)} : 1024 = ${f(kb)} KB.`], `${f(kb)} KB`) };
+    }
+    const word = pick(rng, ["printer, ", "skaner, ", "monitor, ", "sichqoncha, ", "klaviatura, "]), n = word.length, w = word.slice(0, -2);
+    return { q: `UTF-16 da (1 belgi 16 bit) yozilgan gapdan bitta so‘z, vergul va bo‘sh joy o‘chirildi. Hajm ${n * 2} baytga kamaydi. So‘zda nechta harf bor?`, ...numOpts(rng, n - 2, [n, n * 2, n - 1], "ta"),
+      ...SOL(["kodlash UTF-16: 1 belgi = 16 bit", `o‘chirilgan qism hajmi = ${n * 2} bayt`, "o‘chirilgani: so‘z + vergul + bo‘sh joy"], "so‘zdagi harflar soni",
+        "belgilar soni = o‘chirilgan hajm : 1 belgi hajmi",
+        ["1 belgi hajmini baytga o‘tkazamiz: 16 bit : 8 = 2 bayt.", `O‘chirilgan belgilar soni: ${n * 2} bayt : 2 bayt = ${n} ta belgi.`,
+         `Bu ${n} belgining 1 tasi vergul, 1 tasi bo‘sh joy. Ular harf emas, ayiramiz: ${n} − 2 = ${n - 2}.`, `Masalan, “${w}” so‘zida ${n - 2} ta harf bor.`], `${n - 2} ta harf`) };
+  },
+  ascii(rng, L) {
+    const AZ = K.AZ;
+    if (L === 1) {
+      const c = AZ[ri(rng, 1, 25)], code = c.charCodeAt(0), d = code - 65;
+      return { q: `ASCII da “A” kodi 65. “${c}” kodi qancha?`, ...numOpts(rng, code, [code - 1, code + 1, code + 32], ""),
+        ...SOL(["“A” harfining kodi 65", `kerakli harf: “${c}”`], `“${c}” ning ASCII kodi`, "lotin bosh harflari ketma-ket kodlangan: A = 65, B = 66, C = 67, …",
+          [`“${c}” alifboda ${d + 1}-harf, ya’ni “A” dan ${d} ta keyin turadi.`, `Har bir keyingi harf kodi 1 taga oshadi: 65 + ${d} = ${code}.`], String(code)) };
+    }
+    if (L === 2) {
+      const c = AZ[ri(rng, 0, 25)], code = c.charCodeAt(0), d = code - 65, b = K.bin(code);
+      const terms = b.split("").map((x, j) => x === "1" ? 7 - j : -1).filter(x => x >= 0);
+      const m = mix(rng, [c, AZ[(d + 1) % 26], AZ[(d + 25) % 26], AZ[(d + 2) % 26]], 0);
+      return { q: `${b} ikkilik kodi qaysi harf? (A = 65)`, ...m,
+        ...SOL([`ikkilik kod ${b}`, "“A” kodi 65"], "qaysi harf ekanini", "ikkilik sonni o‘nlikka o‘tkazish: 1 turgan xonalarning qiymatlari qo‘shiladi",
+          [`Xona qiymatlari chapdan: 128, 64, 32, 16, 8, 4, 2, 1. 1 lar turgan xonalar: ${terms.map(P2).join(" + ")} = ${terms.map(t => 2 ** t).join(" + ")} = ${code}.`,
+           `${code} − 65 = ${d}, demak harf “A” dan ${d} ta keyin turadi.`, `Alifboda ${d + 1}-harf — “${c}”.`], `“${c}”`) };
+    }
+    const c = AZ[ri(rng, 0, 25)], big = c.charCodeAt(0), code = big + 32;
+    return { q: `“${c}” kodi ${big}. Kichik “${c.toLowerCase()}” kodi?`, ...numOpts(rng, code, [code - 64, big + 26, code + 32], ""),
+      ...SOL([`“${c}” kodi ${big}`], `kichik “${c.toLowerCase()}” kodi`, "ASCII da kichik harf kodi = bosh harf kodi + 32 (A = 65, a = 97)",
+        ["Jadvalda bosh harflar 65 dan, kichik harflar 97 dan boshlanadi: 97 − 65 = 32.", `Demak: ${big} + 32 = ${code}.`], String(code)) };
+  },
+  rasm(rng, L) {
+    if (L === 1) {
+      const i = pick(rng, [1, 2, 3, 4, 5, 6, 8]), N = 2 ** i;
+      return { q: `${N} rangli rasmda 1 piksel necha bit?`, ...numOpts(rng, i, [N, N / 2, i + 1], "bit"),
+        ...SOL([`ranglar soni N = ${N}`], "1 piksel uchun bitlar soni i (rang chuqurligi)", "N = 2ⁱ",
+          [`${N} ni 2 ning darajasi qilib yozamiz: ${N} = ${P2(i)}.`, `N = 2ⁱ bo‘lgani uchun i = ${i}. Har bir pikselning rangi ${i} bit bilan kodlanadi.`], `${i} bit`) };
+    }
+    if (L === 2) {
+      const a = pick(rng, [64, 128, 256, 512]), b = pick(rng, [64, 128, 256]), i = pick(rng, [1, 2, 4, 8]), N = 2 ** i, P = a * b, kb = P * i / 8192;
+      return { q: `${a} × ${b} piksel, ${N} rangli rasm hajmi necha KB?`, ...numOpts(rng, kb, [P * N / 8192, kb * 8, P * i / 8000], "KB"),
+        ...SOL([`o‘lcham a × b = ${a} × ${b} piksel`, `ranglar soni N = ${N}`], "rasm hajmi V (KB da)", "N = 2ⁱ,  V = a · b · i",
+          [`Rang chuqurligini topamiz: ${N} = ${P2(i)}, demak i = ${i} bit.`, `Piksellar soni: ${a} · ${b} = ${f(P)} ta.`,
+           `V = ${f(P)} · ${i} = ${f(P * i)} bit.`, `Baytga: ${f(P * i)} : 8 = ${f(P * i / 8)} bayt.`, `KB ga: ${f(P * i / 8)} : 1024 = ${f(kb)} KB.`], `${f(kb)} KB`) };
+    }
+    const a = pick(rng, [64, 128, 256]), b = pick(rng, [64, 128]), i = pick(rng, [2, 4, 8]), P = a * b, kb = P * i / 8192;
+    return { q: `${a} × ${b} rasm ${f(kb)} KB joy egallaydi. Palitrada nechta rang bor?`, ...numOpts(rng, 2 ** i, [i, 2 ** (i + 1), 2 ** i * 2 + 2], "rang"),
+      ...SOL([`o‘lcham ${a} × ${b} piksel`, `hajm V = ${f(kb)} KB`], "ranglar soni N", "V = a · b · i,  N = 2ⁱ",
+        [`Hajmni bitga o‘tkazamiz: ${f(kb)} · 1024 · 8 = ${f(P * i)} bit.`, `Piksellar soni: ${a} · ${b} = ${f(P)} ta.`,
+         `Bitta piksel hajmi: i = V : (a · b) = ${f(P * i)} : ${f(P)} = ${i} bit.`, `Ranglar soni: N = 2ⁱ = ${P2(i)} = ${2 ** i}.`], `${2 ** i} rang`) };
+  },
+  tovush(rng, L) {
+    if (L === 1) {
+      const a = pick(rng, [2, 3, 4]), b = pick(rng, [2, 3]);
+      if (rng() < 0.5) return { q: `Diskretlash chastotasi ${a} marta, vaqt ${b} marta oshirildi. Hajm necha marta oshadi?`, ...numOpts(rng, a * b, [a + b, a, b], "marta"),
+        ...SOL([`chastota f — ${a} marta oshdi`, `vaqt t — ${b} marta oshdi`, "chuqurlik i va kanallar k o‘zgarmadi"], "hajm necha marta oshadi", "V = f · i · k · t",
+          ["Formulada f va t ko‘paytuvchi sifatida turadi: ko‘paytuvchi necha marta oshsa, ko‘paytma ham shuncha marta oshadi.", `f ${a} marta oshgani uchun V ${a} marta oshadi.`,
+           `t ${b} marta oshgani uchun V yana ${b} marta oshadi.`, `Jami: ${a} · ${b} = ${a * b} marta.`], `${a * b} marta`) };
+      return { q: "Mono yozuv stereo qilindi (boshqa parametrlar o‘zgarmadi). Hajm necha marta oshadi?", ...numOpts(rng, 2, [4, 1, 8], "marta"),
+        ...SOL(["mono: k = 1 kanal", "stereo: k = 2 kanal", "f, i, t o‘zgarmadi"], "hajm necha marta oshadi", "V = f · i · k · t",
+          ["Stereoda ikkita kanal (chap va o‘ng) alohida yoziladi.", "k 1 dan 2 ga, ya’ni 2 marta oshdi, qolgan ko‘paytuvchilar bir xil.", "Demak hajm ham 2 marta oshadi."], "2 marta") };
+    }
+    if (L === 2) {
+      const fq = pick(rng, [8000, 16000, 22050, 44100]), i = pick(rng, [8, 16]), k = pick(rng, [1, 2]), t = pick(rng, [5, 10, 20, 30]), bits = fq * i * k * t, by = bits / 8;
+      return { q: `${k === 1 ? "Mono" : "Stereo"}, ${f(fq)} Gs, ${i} bit, ${t} s. Hajm necha bayt?`, ...numOpts(rng, by, [bits, by / k, by * 2], "bayt"),
+        ...SOL([`f = ${f(fq)} Gs (sekundiga ${f(fq)} ta o‘lchov)`, `i = ${i} bit`, `k = ${k} (${k === 1 ? "mono" : "stereo"})`, `t = ${t} s`], "hajm V (baytda)", "V = f · i · k · t",
+          [`Qiymatlarni qo‘yamiz: V = ${f(fq)} · ${i} · ${k} · ${t}.`, `V = ${f(bits)} bit.`, `Baytga: ${f(bits)} : 8 = ${f(by)} bayt.`], `${f(by)} bayt`) };
+    }
+    const fq = pick(rng, [8000, 16000]), i = 16, kb = pick(rng, [250, 500, 1000]), t = kb * 8192 / (fq * i);
+    if (!K.isExact(t, 3)) return GEN.tovush(rng, 2);
+    return { q: `Mono, ${f(fq)} Gs, ${i} bit. Fayl ${f(kb)} KB. Yozuv necha sekund?`, ...numOpts(rng, t, [t * 8, t / 2, kb * 1000 * 8 / (fq * i)], "s"),
+      ...SOL([`f = ${f(fq)} Gs`, `i = ${i} bit`, "k = 1 (mono)", `V = ${f(kb)} KB`], "yozuv vaqti t", "V = f · i · k · t  ⇒  t = V : (f · i · k)",
+        [`Hajmni bitga o‘tkazamiz: ${f(kb)} · 1024 · 8 = ${f(kb * 8192)} bit.`, `1 sekund yozuv hajmi: f · i · k = ${f(fq)} · ${i} · 1 = ${f(fq * i)} bit.`,
+         `t = ${f(kb * 8192)} : ${f(fq * i)} = ${fmtV(t)} s.`], `${fmtV(t)} s`) };
+  },
+  uzatish(rng, L) {
+    if (L === 1) {
+      const v = pick(rng, [256, 512, 1024, 2048]), t = pick(rng, [8, 16, 30, 64]);
+      return { q: `Tezlik ${v} bit/s. ${t} s da necha bayt uzatiladi?`, ...numOpts(rng, v * t / 8, [v * t, v * t / 1024, v * t / 16], "bayt"),
+        ...SOL([`tezlik v = ${v} bit/s (har sekundda ${v} bit)`, `vaqt t = ${t} s`], "uzatilgan hajm V (baytda)", "V = v · t",
+          [`V = ${v} · ${t} = ${f(v * t)} bit.`, `Baytga: ${f(v * t)} : 8 = ${f(v * t / 8)} bayt.`], `${f(v * t / 8)} bayt`) };
+    }
+    if (L === 2) {
+      const k = ri(rng, 1, 8), vp = ri(rng, 13, 20), t = k * 2 ** (23 - vp);
+      if (t < 1) return GEN.uzatish(rng, 1);
+      return { q: `${k} MB fayl ${P2(vp)} bit/s tezlikda necha sekundda uzatiladi?`, ...numOpts(rng, t, [t / 8, t * 8, k * 2 ** (20 - vp)], "s"),
+        ...SOL([`fayl hajmi V = ${k} MB`, `tezlik v = ${P2(vp)} bit/s`], "uzatish vaqti t", "V = v · t  ⇒  t = V : v",
+          [`1 MB ni bitga o‘tkazamiz: 1 MB = 1024 · 1024 · 8 bit = ${P2(10)} · ${P2(10)} · ${P2(3)} = ${P2(23)} bit.`, `Demak ${k} MB = ${k} · ${P2(23)} bit.`,
+           `t = ${k} · ${P2(23)} : ${P2(vp)} = ${k} · ${P2(23 - vp)} = ${f(t)} s (darajalar bo‘linganda ko‘rsatkichlar ayriladi).`], `${f(t)} s`) };
+    }
+    const a = ri(rng, 12, 16), t1 = pick(rng, [8, 16, 32]), b = ri(rng, 10, 13), V = 2 ** a * t1, t2 = V / 2 ** b;
+    return { q: `Fayl ${P2(a)} bit/s da ${t1} s da uzatildi. ${P2(b)} bit/s da necha s ketadi?`, ...numOpts(rng, t2, [t1 * 2 ** b / 2 ** a, t2 / 2, t2 * 2], "s"),
+      ...SOL([`1-kanal: v₁ = ${P2(a)} bit/s, t₁ = ${t1} s`, `2-kanal: v₂ = ${P2(b)} bit/s`, "fayl bir xil (hajmi o‘zgarmaydi)"], "2-kanaldagi vaqt t₂", "V = v · t",
+        [`Fayl hajmi: V = v₁ · t₁ = ${P2(a)} · ${t1} = ${f(V)} bit.`, `Shu faylni 2-kanalda uzatamiz: t₂ = V : v₂ = ${f(V)} : ${f(2 ** b)} = ${f(t2)} s.`], `${f(t2)} s`) };
+  },
+  shifr(rng, L) {
+    const words = ["KOD", "BIT", "BAYT", "PIXEL", "DATA", "SALOM", "MAKTAB", "KITOB", "FAYL", "DISK"], w = pick(rng, words);
+    const map = (s, fn) => s.split("").map(c => `${c}→${fn(c)}`).join(", ");
+    if (L === 1) {
+      const k = ri(rng, 1, 5), ans = K.caesar(w, k);
+      return { q: `Sezar shifri (k = ${k}): “${w}” qanday shifrlanadi?`, ...mix(rng, [ans, K.caesar(w, -k), K.caesar(w, k + 1), K.atbash(w)], 0),
+        ...SOL([`ochiq matn “${w}”`, `kalit k = ${k}`], "shifrlangan matn", `har bir harf alifboda ${k} ta o‘ngga suriladi (Z dan keyin yana A)`,
+          [`Har bir harfni ${k} qadam oldinga suramiz: ${map(w, c => K.caesar(c, k))}.`, "Harflarni tartibi bilan qo‘shib yozamiz."], `“${ans}”`) };
+    }
+    if (L === 2) {
+      const k = ri(rng, 1, 5), enc = K.caesar(w, k);
+      return { q: `“${enc}” matni Sezar shifri (k = ${k}) bilan shifrlangan. Ochiq matn?`, ...mix(rng, [w, K.caesar(enc, k), K.caesar(w, 1), K.atbash(enc)], 0),
+        ...SOL([`shifrlangan matn “${enc}”`, `kalit k = ${k}`], "ochiq matn", `ochish uchun har bir harfni ${k} ta chapga (orqaga) suramiz`,
+          [`Har bir harfni ${k} qadam orqaga suramiz: ${map(enc, c => K.caesar(c, -k))}.`, "Harflarni tartibi bilan qo‘shib yozamiz."], `“${w}”`) };
+    }
+    const ans = K.atbash(w);
+    return { q: `Atbash shifri (A ↔ Z, B ↔ Y …): “${w}” → ?`, ...mix(rng, [ans, K.caesar(w, 3), ans.split("").reverse().join(""), K.caesar(ans, 1)], 0),
+      ...SOL([`ochiq matn “${w}”`], "Atbash bilan shifrlangan matn", "alifbo teskari o‘giriladi: 1-harf ↔ 26-harf, 2-harf ↔ 25-harf …",
+        [`Har bir harfni teskari o‘rindagi harfga almashtiramiz: ${map(w, c => K.atbash(c))}.`, "Harflarni tartibi bilan qo‘shib yozamiz."], `“${ans}”`) };
+  },
+  axborot(rng, L) {
+    if (L === 1) {
+      const i = ri(rng, 3, 8), N = 2 ** i, chain = Array.from({ length: i + 1 }, (_, j) => f(N / 2 ** j)).join(" → ");
+      return { q: `1 dan ${N} gacha o‘ylangan sonni “ha/yo‘q” savollar bilan eng kamida necha savolda topish mumkin?`, ...numOpts(rng, i, [N / 2, i + 1, N], "ta"),
+        ...SOL([`teng ehtimolli variantlar soni N = ${N}`], "eng kam savollar soni", "Xartli formulasi: I = log₂N (N = 2ᴵ)",
+          ["Har bir “ha/yo‘q” savol variantlarni teng ikkiga bo‘ladi (masalan: “son yarmidan kattami?”).", `Variantlar soni: ${chain} — har strelka bitta savol.`,
+           `Savollar soni = ${i}, chunki ${N} = ${P2(i)}.`], `${i} ta savol`) };
+    }
+    if (L === 2) {
+      const N = pick(rng, [20, 50, 100, 200, 1000]), i = K.bitsFor(N);
+      return { q: `${N} ta variantdan birini topish uchun eng kamida nechta “ha/yo‘q” savol kerak?`, ...numOpts(rng, i, [i - 1, i + 1, N / 2], "ta"),
+        ...SOL([`variantlar soni N = ${N}`], "eng kam savollar soni", "i ta savol bilan 2ⁱ ta variantni ajratish mumkin; 2ⁱ ≥ N bo‘lishi kerak",
+          [`${P2(i - 1)} = ${f(2 ** (i - 1))} < ${N} — ${i - 1} ta savol yetmaydi.`, `${P2(i)} = ${f(2 ** i)} ≥ ${N} — ${i} ta savol yetadi.`], `${i} ta savol`) };
+    }
+    const tot = pick(rng, [16, 32, 64]), w = tot / pick(rng, [4, 8]), x = tot / w, I = K.eventInfo(w / tot);
+    return { q: `Qutida ${tot} ta shar, ulardan ${w} tasi oq. Oq shar chiqqani haqidagi xabarda necha bit axborot bor?`, ...numOpts(rng, I, [I + 1, I - 1, x * 2], "bit"),
+      ...SOL([`jami sharlar ${tot} ta`, `oq sharlar ${w} ta`], "“oq shar chiqdi” xabaridagi axborot I", "I = log₂(1/p), bunda p — hodisa ehtimoli",
+        [`Oq shar chiqish ehtimoli: p = ${w} : ${tot} = 1/${x}.`, `1/p = ${x}.`, `I = log₂${x}. ${x} = ${P2(I)} bo‘lgani uchun I = ${I}.`], `${I} bit`) };
+  },
+};
+function genTests(seed, count, level, types) {
+  const rng = mulberry32(seed >>> 0), out = [], seen = new Set();
+  let guard = 0;
+  while (out.length < count && guard++ < count * 40) {
+    const type = types[out.length % types.length === 0 && guard < 3 ? 0 : Math.floor(rng() * types.length)];
+    const L = level === 0 ? 1 + Math.floor(rng() * 3) : level;
+    const q = GEN[type](rng, L);
+    if (seen.has(q.q)) continue; seen.add(q.q);
+    if (new Set(q.opts).size !== 4) continue;
+    out.push({ ...q, type, L });
+  }
+  return out;
+}
+const LVL = ["Aralash", "Oson", "O‘rta", "Qiyin"];
+
+// Yechim blokini chizadi (dry = faqat balandlikni hisoblaydi)
+function drawSol(ctx, sol, x, y, w, size, o = {}) {
+  const dry = !!o.dry, lh = Math.round(size * 1.3), gap = Math.round(size * 0.45);
+  const ink = o.ink || COL.ink, head = o.head || COL.teal, ans = o.ans || COL.green;
+  const lab = (t) => { if (!dry) text(ctx, t, x, y + size, { size, bold: true, color: head }); y += lh; };
+  const par = (t, ind, opt = {}) => {
+    const font = `${opt.bold ? "700 " : ""}${size}px ${SANS}`, ls = wrap(ctx, t, w - ind, font);
+    if (!dry) { ctx.font = font; ctx.fillStyle = opt.color || ink; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ls.forEach((l, k) => ctx.fillText(l, x + ind, y + size + k * lh)); }
+    y += ls.length * lh;
+  };
+  lab("Berilgan:");
+  sol.given.forEach(g => { if (!dry) text(ctx, "•", x + 8, y + size, { size, color: head }); par(g, size * 1.1); });
+  y += gap; lab("Topish kerak:"); par(sol.find, size * 1.1);
+  if (sol.formula) { y += gap; lab("Formula / qoida:"); par(sol.formula, size * 1.1); }
+  y += gap; lab("Yechish:");
+  sol.steps.forEach((s, k) => {
+    if (!dry) { ctx.beginPath(); ctx.arc(x + size * 0.55 + 4, y + size * 0.62, size * 0.55, 0, 7); ctx.fillStyle = o.num || COL.amber; ctx.fill(); text(ctx, String(k + 1), x + size * 0.55 + 4, y + size * 0.62 + size * 0.36, { size: size * 0.78, bold: true, align: "center", color: COL.ink }); }
+    par(s, size * 1.6); y += Math.round(gap * 0.4);
+  });
+  y += gap;
+  const ah = lh + 18;
+  if (!dry) { rr(ctx, x - 6, y, w + 12, ah, 12, o.ansBg || COL.greenL); text(ctx, "Javob: " + sol.answer, x + 12, y + ah / 2 + size * 0.36, { size, bold: true, color: ans, maxW: w - 24 }); }
+  y += ah;
+  return y;
+}
+function drawTestCard(ctx, q, i, n, reveal) {
+  if (!reveal) {
+    frame(ctx, `Test · ${i + 1}-savol`, `${TYPES[q.type].name} · ${LVL[q.L]} daraja · ${i + 1}/${n}`);
+    rr(ctx, 60, 220, 960, 360, 26, COL.tealL);
+    const lines = wrap(ctx, q.q, 880, `700 46px ${SANS}`);
+    const sz = lines.length > 5 ? 36 : 46;
+    para(ctx, q.q, 100, 300, 880, { size: sz, bold: true, color: COL.dark, lh: sz * 1.3 });
+    q.opts.forEach((o, k) => {
+      const y = 620 + k * 132;
+      rr(ctx, 60, y, 960, 112, 22, COL.white, COL.line, 3);
+      ctx.beginPath(); ctx.arc(126, y + 56, 34, 0, 7); ctx.fillStyle = COL.dark; ctx.fill();
+      text(ctx, LET[k], 126, y + 70, { size: 38, bold: true, align: "center", color: COL.white });
+      text(ctx, o, 190, y + 72, { size: 40, bold: true, color: COL.ink, maxW: 800, mono: q.type === "shifr" });
+    });
+    text(ctx, "Javobingizni izohda yozing 👇", 540, 1220, { size: 32, bold: true, color: COL.teal, align: "center" });
+    return;
+  }
+  frame(ctx, `${i + 1}-savol · yechim`, `${TYPES[q.type].name} · ${LVL[q.L]} daraja · to‘g‘ri javob ${LET[q.ci]}`);
+  // savol
+  const qs = 30, ql = wrap(ctx, q.q, 900, `700 ${qs}px ${SANS}`), qh = ql.length * qs * 1.3 + 34;
+  rr(ctx, 60, 200, 960, qh, 20, COL.tealL);
+  para(ctx, q.q, 90, 200 + 17 + qs, 900, { size: qs, bold: true, color: COL.dark, lh: qs * 1.3 });
+  // variantlar 2×2
+  let y = 200 + qh + 14;
+  q.opts.forEach((o, k) => {
+    const ok = k === q.ci, x = 60 + (k % 2) * 488, yy = y + Math.floor(k / 2) * 70;
+    rr(ctx, x, yy, 472, 60, 14, ok ? COL.greenL : COL.white, ok ? COL.green : COL.line, ok ? 4 : 2);
+    ctx.beginPath(); ctx.arc(x + 32, yy + 30, 20, 0, 7); ctx.fillStyle = ok ? COL.green : COL.dark; ctx.fill();
+    text(ctx, LET[k], x + 32, yy + 39, { size: 24, bold: true, align: "center", color: COL.white });
+    text(ctx, o, x + 64, yy + 40, { size: 27, bold: ok, color: ok ? COL.green : COL.ink, maxW: 395, mono: q.type === "shifr" });
+  });
+  y += 140 + 12;
+  // yechim paneli
+  const bottom = H - 64 - 20, pw = 900;
+  let size = 36;
+  while (size > 17 && drawSol(ctx, q.sol, 90, y + 22, pw, size, { dry: true }) > bottom - 18) size -= 1;
+  rr(ctx, 60, y, 960, bottom - y, 22, "#F7FBFB", COL.line, 2);
+  drawSol(ctx, q.sol, 90, y + 22, pw, size);
+}
+
+// ---------------------------------------------------------------- A4 varaq
+function sheetPages(tmpCtx, list, o) {
+  const pages = [], M = 90, colW = PW - 2 * M;
+  const measure = q => { const l = wrap(tmpCtx, q.q, colW - 60, `30px ${SANS}`).length; return 32 + l * 40 + (o.open ? 56 : 120) + 8; };
+  let cur = [], y = 330;
+  list.forEach((q, k) => { const h = measure(q); if (y + h > PH - 100) { pages.push(cur); cur = []; y = 120; } cur.push({ q, k, y, h }); y += h; });
+  pages.push(cur);
+  const out = pages.map((items, pi) => ({
+    draw(ctx) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, PW, PH);
+      if (pi === 0) {
+        text(ctx, o.title, M, 130, { size: 48, bold: true, color: COL.dark, maxW: colW });
+        text(ctx, "Ism, familiya: ______________________________    Sinf: ________    Sana: __________", M, 200, { size: 26, color: COL.ink, maxW: colW });
+        text(ctx, o.open ? "Har bir masalani yeching va javobni yozing." : "To‘g‘ri javobni belgilang.", M, 252, { size: 26, color: COL.muted });
+        ctx.fillStyle = COL.line; ctx.fillRect(M, 280, colW, 3);
+      }
+      items.forEach(({ q, k, y }) => {
+        ctx.beginPath(); ctx.arc(M + 22, y + 22, 22, 0, 7); ctx.fillStyle = COL.teal; ctx.fill();
+        text(ctx, String(k + 1), M + 22, y + 32, { size: 24, bold: true, align: "center", color: "#fff" });
+        const yy = para(ctx, q.q, M + 60, y + 32, colW - 60, { size: 30, lh: 40, color: COL.ink });
+        if (o.open) text(ctx, "Javob: ___________________________________", M + 60, yy + 24, { size: 28, color: COL.muted });
+        else q.opts.forEach((op, j) => text(ctx, `${LET[j]}) ${op}`, M + 60 + (j % 2) * (colW - 60) / 2, yy + 14 + Math.floor(j / 2) * 52, { size: 28, color: COL.ink, maxW: (colW - 60) / 2 - 20, mono: q.type === "shifr" }));
+      });
+      text(ctx, CREDIT, PW / 2, PH - 50, { size: 20, color: COL.muted, align: "center", maxW: colW });
+      text(ctx, `${pi + 1}`, PW - M, PH - 50, { size: 20, color: COL.muted, align: "right" });
+    },
+  }));
+  // javoblar va to‘liq yechimlar (bir necha sahifa)
+  const SZ = 23, top0 = 200, top = 110, lim = PH - 110, sw = colW - 40;
+  const hOf = q => drawSol(tmpCtx, q.sol, M + 20, 0, sw, SZ, { dry: true }) + 62;
+  const apages = []; let acur = [], ay = top0;
+  list.forEach((q, k) => { const h = hOf(q); if (ay + h > lim && acur.length) { apages.push(acur); acur = []; ay = top; } acur.push({ q, k, y: ay }); ay += h + 18; });
+  apages.push(acur);
+  apages.forEach((items, ai) => out.push({
+    draw(ctx) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, PW, PH);
+      if (ai === 0) text(ctx, "Javoblar va yechimlar (o‘qituvchi uchun)", M, 130, { size: 42, bold: true, color: COL.dark, maxW: colW });
+      items.forEach(({ q, k, y }) => {
+        text(ctx, `${k + 1}-savol. To‘g‘ri javob: ${o.open ? "" : LET[q.ci] + ") "}${q.opts[q.ci]}`, M, y + 30, { size: 28, bold: true, color: COL.teal, maxW: colW, mono: q.type === "shifr" });
+        drawSol(ctx, q.sol, M + 20, y + 46, sw, SZ);
+      });
+      text(ctx, CREDIT, PW / 2, PH - 50, { size: 20, color: COL.muted, align: "center", maxW: colW });
+      text(ctx, `${pages.length + ai + 1}`, PW - M, PH - 50, { size: 20, color: COL.muted, align: "right" });
+    },
+  }));
+  return out;
+}
+function plain(s) { return String(s); }
+
+const API = { W, H, PW, PH, COL, CREDIT, LET, LVL, TYPES, textState, imageState, soundState, unitState, transferState, cipherState, fanoState, drawScene, genTests, drawTestCard, sheetPages, plain, ENC_SHORT, CNAME };
+if (typeof module !== "undefined" && module.exports) module.exports = API; else root.ENG = API;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const E = window.ENG, K = window.KD;
+let dl = null;
+try { if (window.claude && claude.use) claude.use("downloads").then(d => { dl = d; }).catch(() => {}); } catch (e) {}
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
+async function saveBlob(name, blob) {
+  if (dl) {
+    try { await dl.save({ filename: name, data: blob }); toast("Saqlandi: " + name); return; }
+    catch (e) { if (e && e.code === "declined") return; if (e && e.code === "rate_limited") { toast("Biroz kutib, qayta bosing"); return; } }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Yuklab olinmoqda: " + name);
+}
+const canvasBlob = c => new Promise(r => c.toBlob(r, "image/png"));
+async function makePdf(canvases) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const jpgs = [];
+  for (const c of canvases) { const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9)); jpgs.push({ bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height }); }
+  push("%PDF-1.4\n%\xE2\xE3\n");
+  const n = jpgs.length, obj = (id, f) => { offs[id] = len; push(`${id} 0 obj\n`); f(); push("\nendobj\n"); };
+  obj(1, () => push("<</Type/Catalog/Pages 2 0 R>>"));
+  obj(2, () => push(`<</Type/Pages/Kids[${jpgs.map((_, k) => `${3 + 3 * k} 0 R`).join(" ")}]/Count ${n}>>`));
+  jpgs.forEach((j, k) => {
+    const p = 3 + 3 * k, content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(p, () => push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 ${p + 2} 0 R>>>>/Contents ${p + 1} 0 R>>`));
+    obj(p + 1, () => push(`<</Length ${content.length}>>stream\n${content}\nendstream`));
+    obj(p + 2, () => { push(`<</Type/XObject/Subtype/Image/Width ${j.w}/Height ${j.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.bytes.length}>>stream\n`); push(j.bytes); push("\nendstream"); });
+  });
+  const xref = len, N = 3 + 3 * n;
+  push(`xref\n0 ${N}\n0000000000 65535 f \n` + offs.slice(1, N).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+  push(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+
+// ---------------- boshlang‘ich holat
+const num = v => { const x = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isFinite(x) ? x : NaN; };
+const nice = bits => { const by = bits / 8; return by < 1024 ? `${K.fmt(by, 3)} bayt` : by < 1048576 ? `${K.approx(by / 1024, 3)} KB` : `${K.approx(by / 1048576, 2)} MB`; };
+const opts = (el, list, v) => { el.innerHTML = list.map(u => `<option${u === v ? " selected" : ""}>${u}</option>`).join(""); };
+opts($("uf"), K.UNITS, "KB"); opts($("ut"), K.UNITS, "bit"); opts($("tvu"), K.UNITS.slice(1), "MB");
+let mode = "matn", view = "steps", S = null, T = { list: [], i: 0, reveal: false };
+const CHIPS = {
+  matn: [["INFORMATIKA", "ascii"], ["SALOM", "ascii"], ["Привет", "cp1251"], ["Привет", "utf8"], ["Oʻzbekiston", "utf8"], ["Kod 😀", "utf16"]],
+  rasm: [[8, 8, 1, "Smaylik 8×8"], [64, 64, 2, "64×64, 4 rang"], [1024, 768, 8, "1024×768, 256 rang"], [800, 600, 16, "800×600, 16 bit"], [1920, 1080, 24, "Full HD, 24 bit"]],
+  tovush: [[44100, 16, 2, 60, "CD, 1 daqiqa"], [8000, 8, 1, 10, "Telefon, 10 s"], [16000, 16, 1, 30, "Ovoz, 30 s"], [48000, 24, 2, 5, "Studiya, 5 s"]],
+  birlik: [[3, "KB", "bit"], [16384, "bit", "KB"], [0.5, "MB", "bayt"], [2, "GB", "MB"], [32768, "bit", "KB"]],
+  uzatish: [[5, "MB", 1, "Mbit/s"], [7680, "bayt", 512, "bit/s"], [60, "KB", 128, "Kbit/s"], [2, "GB", 100, "Mbit/s"]],
+  fano: [["A=0, B=10, C=110, D=111", "0101100111", "To‘g‘ri kod"], ["A=0, B=01, C=1", "01", "Buzilgan kod"], ["A=1, B=01, C=001, D=000", "0010001", "Masala"], ["A=00, B=01, C=10", "001001", "Bo‘sh shox bor"], ["K=1, L=01, M=011", "011", "01 va 011"]],
+  shifr: [["caesar", "SALOM", "3", false], ["caesar", "VDORP", "3", true], ["atbash", "INFORMATIKA", "", false], ["vigenere", "ATTACK AT DAWN", "LEMON", false], ["caesar", "INFORMATIKA", "13", false]],
+};
+const label = {
+  matn: c => `${c[0]} · ${E.ENC_SHORT[c[1]]}`, rasm: c => c[3], tovush: c => c[4],
+  birlik: c => `${K.fmt(c[0])} ${c[1]} → ${c[2]}`, uzatish: c => `${K.fmt(c[0])} ${c[1]}, ${c[2]} ${c[3]}`,
+  shifr: c => `${E.CNAME[c[0]].split(" ")[0]}: ${c[1]}${c[3] ? " (ochish)" : ""}`,
+  fano: c => c[2],
+};
+const fillChips = {
+  matn: c => { $("txt").value = c[0]; $("enc").value = c[1]; },
+  rasm: c => { $("iw").value = c[0]; $("ih").value = c[1]; $("ii").value = c[2]; },
+  tovush: c => { $("sf").value = c[0]; $("si").value = c[1]; $("sk").value = c[2]; $("st").value = c[3]; },
+  birlik: c => { $("uv").value = String(c[0]).replace(".", ","); $("uf").value = c[1]; $("ut").value = c[2]; },
+  uzatish: c => { $("tv").value = c[0]; $("tvu").value = c[1]; $("ts").value = c[2]; $("tsu").value = c[3]; },
+  fano: c => { $("fc").value = c[0]; $("fmsg").value = c[1]; },
+  shifr: c => { $("cm").value = c[0]; $("ctx").value = c[1]; $("ck").value = c[2]; $("cd").checked = c[3]; keyUi(); },
+};
+Object.keys(CHIPS).forEach(m => {
+  const box = $("chips" + m[0].toUpperCase() + m.slice(1));
+  box.innerHTML = CHIPS[m].map((c, i) => `<button data-i="${i}">${label[m](c).replace(/</g, "&lt;")}</button>`).join("");
+  box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fillChips[m](CHIPS[m][+b.dataset.i]); build(true); });
+});
+function keyUi() {
+  const m = $("cm").value; $("ckWrap").style.display = m === "atbash" ? "none" : "";
+  $("ck").setAttribute("inputmode", m === "caesar" ? "numeric" : "text");
+  if (m === "caesar" && !/^-?\d+$/.test($("ck").value.trim())) $("ck").value = "3";
+  if (m === "vigenere" && !/^[A-Za-z]+$/.test($("ck").value.trim())) $("ck").value = "KOD";
+}
+$("cm").addEventListener("change", () => { keyUi(); build(false); });
+$("decode").addEventListener("click", () => {
+  const r = K.decodeBinary($("binIn").value);
+  if (!r || /\uFFFD/.test(r)) { $("decOut").textContent = "Kodni 8 ta 0/1 dan iborat guruhlarga bo‘lib yozing."; return; }
+  $("decOut").textContent = "Natija: " + r; $("txt").value = r; $("enc").value = "ascii"; build(true);
+});
+
+function tabs(groupId, attr, cb) {
+  const g = $(groupId);
+  g.addEventListener("click", e => { const b = e.target.closest("button[role=tab]"); if (!b) return; g.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); cb(b.dataset[attr]); });
+}
+tabs("modeTabs", "mode", m => { mode = m; document.querySelectorAll(".mode").forEach(el => el.classList.toggle("on", el.id === "m-" + m)); build(false); });
+tabs("viewTabs", "view", v => { view = v; document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v)); if (v === "sheet") drawSheet(); if (v === "video" && S && !S.bad) E.drawScene($("cVid").getContext("2d"), S, 1); });
+
+// ---------------- sahna
+const ctxS = $("cSteps").getContext("2d");
+function makeState() {
+  if (mode === "matn") {
+    const s = $("txt").value.replace(/\r/g, "");
+    if (!s) return { bad: "Matn kiriting" };
+    if (Array.from(s).length > 2000) return { bad: "Matn juda uzun (2000 belgigacha)" };
+    const st = E.textState(s, $("enc").value);
+    st.answer = st.ok ? `${st.K} belgi → ${K.fmt(st.bytes)} bayt = ${K.fmt(st.bytes * 8)} bit` : "Bu jadvalda yo‘q belgi bor";
+    st.post = `“${s.length > 40 ? s.slice(0, 40) + "…" : s}” matni ${E.ENC_SHORT[st.enc]} da: ` + (st.ok ? `${st.K} belgi, ${K.fmt(st.bytes)} bayt (${K.fmt(st.bytes * 8)} bit).\n` + st.rows.slice(0, 6).map(r => `${r.ch === " " ? "␣" : r.ch} → ${r.bytes.map(b => K.bin(b)).join(" ")}`).join("\n") : "jadvalda yo‘q belgi bor.");
+    return st;
+  }
+  if (mode === "rasm") {
+    const w = Math.round(num($("iw").value)), h = Math.round(num($("ih").value)), i = +$("ii").value;
+    if (!(w >= 1 && h >= 1 && w <= 100000 && h <= 100000)) return { bad: "O‘lchamlar 1 dan 100 000 gacha butun son bo‘lsin" };
+    const st = E.imageState(w, h, i), kb = st.bits / 8192;
+    st.answer = `V = ${K.fmt(w)} · ${K.fmt(h)} · ${i} = ${K.fmt(st.bits)} bit ${/^≈/.test(nice(st.bits)) ? "" : "= "}${nice(st.bits)}`;
+    st.post = `Rasm ${K.fmt(w)} × ${K.fmt(h)} piksel, ${K.fmt(st.N)} rang (i = ${i} bit).\nV = a · b · i = ${K.fmt(st.bits)} bit = ${K.fmt(st.bits / 8)} bayt ${K.approx(kb, 2)} KB` + (kb >= 1024 ? ` ${K.approx(kb / 1024, 2)} MB.` : ".");
+    return st;
+  }
+  if (mode === "tovush") {
+    const fq = +$("sf").value, i = +$("si").value, k = +$("sk").value, t = num($("st").value);
+    if (!(t > 0 && t <= 36000)) return { bad: "Vaqtni 1 dan 36 000 sekundgacha kiriting" };
+    const st = E.soundState(fq, i, k, t), mb = st.bits / 8388608;
+    st.answer = `V = ${K.fmt(st.bits / 8)} bayt ${/^≈/.test(nice(st.bits)) ? "" : "= "}${nice(st.bits)}`;
+    st.post = `Tovush: f = ${K.fmt(fq)} Gs, i = ${i} bit, k = ${k}, t = ${K.fmt(t)} s.\nV = f · i · k · t = ${K.fmt(st.bits)} bit = ${K.fmt(st.bits / 8)} bayt ${K.approx(mb, 2)} MB.`;
+    return st;
+  }
+  if (mode === "birlik") {
+    const v = num($("uv").value);
+    if (!(v >= 0) || v > 1e15) return { bad: "Musbat son kiriting (kasr uchun vergul yoki nuqta)" };
+    const st = E.unitState(v, $("uf").value, $("ut").value);
+    const r = st.result, rs = Number.isInteger(r) || K.isExact(r, 6) ? K.fmt(r, 6) : (r < 0.001 && r > 0 ? r.toExponential(3).replace(".", ",") : K.approx(r, 4));
+    st.answer = `${K.fmt(v, 6)} ${st.from} = ${rs} ${st.to}`;
+    st.post = st.answer + (st.steps.length ? "\nYo‘li: " + st.steps.map(s => s.op).join(", ") : "");
+    return st;
+  }
+  if (mode === "uzatish") {
+    const V = num($("tv").value), v = num($("ts").value);
+    if (!(V > 0) || !(v > 0) || V > 1e12 || v > 1e12) return { bad: "Hajm va tezlik musbat son bo‘lsin" };
+    const st = E.transferState(V, $("tvu").value, v, $("tsu").value);
+    st.answer = `t = ${K.approx(st.t, 3)} s` + (st.t >= 60 ? ` (${K.fmt(Math.floor(st.t / 60))} daq ${K.fmt(Math.round(st.t % 60))} s)` : "");
+    st.post = `${K.fmt(V)} ${st.unit} faylni ${K.fmt(v)} ${st.vunit} tezlikda uzatish:\nV = ${K.fmt(st.bits)} bit, v = ${K.fmt(st.vb)} bit/s\nt = V : v = ${st.answer.slice(4)}`;
+    return st;
+  }
+  if (mode === "fano") {
+    const parts = $("fc").value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), codes = [];
+    for (const pt of parts) {
+      const m = pt.match(/^([^\s=:\-–—01]{1,3})\s*[=:\-–—]?\s*([01]{1,8})$/);
+      if (!m) return { bad: `“${pt.slice(0, 20)}” ni tushunmadim. Masalan: A=0, B=10` };
+      codes.push([m[1].toUpperCase(), m[2]]);
+    }
+    if (codes.length < 2) return { bad: "Kamida 2 ta kod kiriting, masalan: A=0, B=1" };
+    if (codes.length > 12) return { bad: "12 tagacha kod kiriting" };
+    const msg = $("fmsg").value.replace(/\s/g, "");
+    if (/[^01]/.test(msg)) return { bad: "Xabar faqat 0 va 1 dan iborat bo‘lsin" };
+    if (msg.length > 40) return { bad: "Xabar 40 bitgacha bo‘lsin" };
+    const st = E.fanoState(codes, msg), cf = st.conflicts[0];
+    const verdict = st.ok ? "Fano sharti bajariladi" : (cf[1] === cf[3] ? `Fano sharti buzilgan: ${cf[0]} va ${cf[2]} kodi bir xil` : `Fano sharti buzilgan: ${cf[1]} (${cf[0]}) — ${cf[3]} (${cf[2]}) ning boshi`);
+    const dec = st.ok && msg ? (st.decOk ? `${msg} → ${st.segs.map(x => x.letter).join("")}` : `${msg}: oxirida ${st.rest || "?"} ortib qoldi, to‘liq o‘qib bo‘lmaydi`) : "";
+    st.answer = verdict + (dec ? " · " + dec : "");
+    st.post = `Kodlar: ${codes.map(([l, c]) => `${l} = ${c}`).join(", ")}\n${st.ok ? "✅" : "❌"} ${verdict}.` +
+      (st.ok && st.segs.length ? `\nXabar o‘qilishi: ${st.segs.map(x => `${x.bits} → ${x.letter}`).join(", ")}${st.rest ? `, ${st.rest} → ?` : ""}.` : "") +
+      (st.ok ? (st.free.length ? `\nYangi harf uchun eng qisqa bo‘sh kod: ${st.free[0]}.` : "\nDaraxtda bo‘sh shox qolmagan.") : "\nTuzatish: harf turgan joydan pastga shox chiqmasligi kerak.") +
+      "\nQoida: chapga 0, o‘ngga 1; harflar faqat barglarda.";
+    return st;
+  }
+  const s = $("ctx").value.toUpperCase();
+  if (!/[A-Z]/.test(s)) return { bad: "Lotin harflarida matn kiriting (A–Z)" };
+  if (s.length > 120) return { bad: "Matn 120 belgigacha bo‘lsin" };
+  const st = E.cipherState($("cm").value, s, $("ck").value.trim(), $("cd").checked);
+  st.answer = `${st.dec ? "Ochildi" : "Shifr"}: ${st.out}`;
+  st.post = `${E.CNAME[st.method]}${st.method === "caesar" ? ` (k = ${st.k})` : st.method === "vigenere" ? ` (kalit: ${st.key})` : ""}:\n${st.str} → ${st.out}`;
+  return st;
+}
+function build(animateNow) {
+  stopAnim();
+  const st = makeState();
+  $("err").style.display = st.bad ? "block" : "none"; $("err").textContent = st.bad ? st.bad : "";
+  if (st.bad) { $("ans").textContent = ""; S = Object.assign({}, S || {}, { bad: st.bad }); return; }
+  S = st;
+  $("ans").textContent = st.answer;
+  E.drawScene(ctxS, S, 1);
+  E.drawScene($("cVid").getContext("2d"), S, 1);
+  updatePost();
+  if (animateNow && !matchMedia("(prefers-reduced-motion: reduce)").matches) animate($("cSteps"));
+}
+let raf = 0;
+const DUR = 4.5;
+function stopAnim() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+function animate(cv, onProg, onEnd) {
+  stopAnim(); if (!S || S.bad) return;
+  const ctx = cv.getContext("2d"), t0 = performance.now(), sc = S;
+  const step = now => {
+    const t = (now - t0) / 1000, p = Math.min(1, t / DUR);
+    E.drawScene(ctx, sc, p);
+    if (onProg) onProg(p);
+    if (t < DUR + 1.2) raf = requestAnimationFrame(step); else { raf = 0; E.drawScene(ctx, sc, 1); if (onEnd) onEnd(); }
+  };
+  raf = requestAnimationFrame(step);
+}
+$("go").addEventListener("click", () => build(true));
+$("play").addEventListener("click", () => { if (!S || S.bad) build(false); document.querySelector('#viewTabs [data-view="steps"]').click(); animate($("cSteps")); });
+document.querySelectorAll("#m-rasm input, #m-birlik input, #m-uzatish input, #m-tovush input, #m-fano input, #ck").forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") build(true); }));
+["enc", "ii", "sf", "si", "sk", "uf", "ut", "tvu", "tsu", "cd"].forEach(id => $(id).addEventListener("change", () => build(false)));
+const fname = s => "kodlash_" + mode + s;
+$("dlSteps").addEventListener("click", async () => { if (!S || S.bad) return; stopAnim(); E.drawScene(ctxS, S, 1); saveBlob(fname(".png"), await canvasBlob($("cSteps"))); });
+
+// ---------------- video
+let vidBlob = null, vidExt = "webm";
+$("rec").addEventListener("click", () => {
+  if (!S || S.bad) { toast("Avval to‘g‘ri misol kiriting"); return; }
+  const cv = $("cVid");
+  if (!cv.captureStream || !window.MediaRecorder) { toast("Bu brauzer video yozishni qo‘llamaydi. Chrome orqali oching."); return; }
+  const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  vidExt = mime.startsWith("video/mp4") ? "mp4" : "webm";
+  let rec; try { rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {}); }
+  catch (e) { toast("Video yozishni boshlab bo‘lmadi"); return; }
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    vidBlob = new Blob(chunks, { type: mime || "video/webm" });
+    $("vidEl").src = URL.createObjectURL(vidBlob); $("vidOut").hidden = false;
+    $("rec").disabled = false; $("recProg").hidden = true; toast("Video tayyor");
+  };
+  $("rec").disabled = true; $("recProg").hidden = false; $("recProg").value = 0;
+  E.drawScene(cv.getContext("2d"), S, 0);
+  rec.start(500);
+  animate(cv, p => $("recProg").value = p, () => setTimeout(() => rec.stop(), 400));
+});
+$("dlVid").addEventListener("click", () => vidBlob && saveBlob(fname("_video." + vidExt), vidBlob));
+
+// ---------------- test
+$("types").innerHTML = Object.keys(E.TYPES).map(k => `<label class="chk"><input type="checkbox" value="${k}" checked> ${E.TYPES[k].name}</label>`).join("");
+const ctxT = $("cTest").getContext("2d");
+function genTest() {
+  const types = [...$("types").querySelectorAll("input:checked")].map(x => x.value);
+  if (!types.length) { toast("Kamida bitta mavzuni belgilang"); return; }
+  const cnt = clampInt($("cnt").value, 1, 20, 10), seed = clampInt($("seed").value, 1, 99999, 1);
+  $("cnt").value = cnt; $("seed").value = seed;
+  T.list = E.genTests(seed * 1000 + +$("lvl").value * 7 + types.length, cnt, +$("lvl").value, types); T.i = 0; T.reveal = false;
+  drawTest(); updatePost(); if (view === "sheet") drawSheet();
+}
+const clampInt = (v, a, b, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
+function drawTest() {
+  if (!T.list.length) return;
+  E.drawTestCard(ctxT, T.list[T.i], T.i, T.list.length, T.reveal);
+  $("qNo").textContent = `${T.i + 1}/${T.list.length}`;
+  $("showA").textContent = T.reveal ? "Javobni yashirish" : "Javobni ko‘rsatish";
+}
+$("gen").addEventListener("click", genTest);
+$("newVar").addEventListener("click", () => { $("seed").value = clampInt($("seed").value, 1, 99999, 1) % 99999 + 1; genTest(); });
+$("prevQ").addEventListener("click", () => { if (!T.list.length) return; T.i = (T.i + T.list.length - 1) % T.list.length; T.reveal = false; drawTest(); updatePost(); });
+$("nextQ").addEventListener("click", () => { if (!T.list.length) return; T.i = (T.i + 1) % T.list.length; T.reveal = false; drawTest(); updatePost(); });
+$("showA").addEventListener("click", () => { T.reveal = !T.reveal; drawTest(); });
+$("dlTest").addEventListener("click", async () => { if (!T.list.length) return; T.reveal = false; drawTest(); saveBlob(`kodlash_test_${T.i + 1}.png`, await canvasBlob($("cTest"))); });
+$("dlTestA").addEventListener("click", async () => {
+  if (!T.list.length) return; const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  E.drawTestCard(c.getContext("2d"), T.list[T.i], T.i, T.list.length, true); saveBlob(`kodlash_test_${T.i + 1}_javob.png`, await canvasBlob(c));
+});
+
+// ---------------- varaq
+let sheetCanvases = [];
+function drawSheet() {
+  if (!T.list.length) genTest();
+  const tmp = document.createElement("canvas").getContext("2d");
+  const pages = E.sheetPages(tmp, T.list, { open: $("openQ").checked, title: $("sTitle").value.trim() || "Axborotni kodlash — mustaqil ish" });
+  const box = $("pages"); box.innerHTML = ""; sheetCanvases = [];
+  pages.forEach((p, i) => { const c = document.createElement("canvas"); c.width = E.PW; c.height = E.PH; c.setAttribute("aria-label", `Varaq, ${i + 1}-sahifa`); p.draw(c.getContext("2d")); box.append(c); sheetCanvases.push(c); });
+}
+$("openQ").addEventListener("change", drawSheet);
+$("sTitle").addEventListener("change", drawSheet);
+$("dlPdf").addEventListener("click", async () => { if (!sheetCanvases.length) drawSheet(); saveBlob("axborotni_kodlash_varaq.pdf", await makePdf(sheetCanvases)); });
+
+// ---------------- post matni
+const TAGS = "#informatika #axborotni_kodlash #bit_bayt";
+const HEAD = { fano: "🌳 Fano daraxti", matn: "🔤 Matnni kodlash", rasm: "🖼 Rasmni kodlash", tovush: "🎵 Tovushni kodlash", birlik: "📏 Axborot birliklari", uzatish: "📡 Axborot uzatish", shifr: "🔐 Shifrlash" };
+function updatePost() {
+  if (S && !S.bad) $("capSteps").textContent = `${HEAD[S.mode]}: qadam-baqadam\n\n${S.post}\n\nRasmni saqlab oling va o‘zingiz ham bir misol yechib ko‘ring!\n\n${E.CREDIT}\n${TAGS}`;
+  else $("capSteps").textContent = "Avval misol kiriting.";
+  if (T.list.length) {
+    const q = T.list[T.i];
+    $("capTest").textContent = `🧠 Informatika test · ${T.i + 1}-savol\n\n${q.q}\n\n${q.opts.map((o, k) => `${E.LET[k]}) ${o}`).join("\n")}\n\nJavobingizni izohda yozing 👇\n\n${E.CREDIT}\n${TAGS}`;
+    $("capAns").textContent = `✅ ${T.i + 1}-savol javobi: ${E.LET[q.ci]}) ${q.opts[q.ci]}\n\n📝 Yechim\n${q.explain}\n\n${E.CREDIT}`;
+  } else { $("capTest").textContent = "Avval «Test» bo‘limida test yarating."; $("capAns").textContent = ""; }
+}
+const copy = id => async () => { try { await navigator.clipboard.writeText($(id).textContent); toast("Nusxa olindi"); } catch (e) { toast("Nusxa olib bo‘lmadi — matnni belgilab oling"); } };
+$("copySteps").addEventListener("click", copy("capSteps")); $("copyTest").addEventListener("click", copy("capTest")); $("copyAns").addEventListener("click", copy("capAns"));
+
+keyUi(); build(false); genTest();
+})();
+
+</script>
+<script>
+// Oflayn ishlash: sahifa internetdan (http/https) ochilganda o'rnatiladi.
+// Kompyuterdan to'g'ridan-to'g'ri (file://) ochilganda kerak emas, chunki fayllar allaqachon kompyuterda.
+(function () {
+  if (!/^https?:$/.test(location.protocol)) return;
+  var l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest";
+  document.head.appendChild(l);
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
